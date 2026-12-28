@@ -1,27 +1,31 @@
 import { useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { DEMO, api } from '../lib/api.ts';
 import type { Account as Me } from '../lib/api.ts';
 import { Button, Dialog, I, useTitle } from '../lib/ui.tsx';
-import { Face, useAccount } from './Site.tsx';
+import { useAccount } from './Site.tsx';
 
-/** One form that says whether it was saved. */
-function Part({ title, about, children, run, label }: { title: string; about: string; children: ReactNode; run(): Promise<string>; label: string }) {
-  const [busy, setBusy] = useState(false), [note, setNote] = useState<{ ok: boolean; text: string }>();
-  const go = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setNote(undefined); try { setNote({ ok: true, text: await run() }); } catch (x) { setNote({ ok: false, text: (x as Error).message }); } setBusy(false); };
-  return <section className="acc-part"><div><h2>{title}</h2><p>{about}</p></div><form onSubmit={go}>{children}<div className="acc-foot"><Button type="submit" kind="ink" busy={busy}>{label}</Button>{note ? <span role="status" className={note.ok ? 'ok' : 'bad'}>{note.ok ? <I n="check" s={16} /> : null}{note.text}</span> : null}</div></form></section>;
+type Change = 'name' | 'email' | 'password' | 'delete';
+
+/** Changes one thing. A new email or password needs the current password. */
+function Edit({ what, me, onClose, onDone }: { what: 'name' | 'email' | 'password'; me: Me; onClose(): void; onDone(said: string): void }) {
+  const [value, setValue] = useState(what === 'password' ? '' : me[what]), [pw, setPw] = useState(''), [busy, setBusy] = useState(false), [bad, setBad] = useState('');
+  const save = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setBad(''); try { await api.updateAccount(what === 'name' ? { name: value } : what === 'email' ? { email: value, password: pw } : { newPassword: value, password: pw }); onDone({ name: 'Your name is changed.', email: 'Your email is changed. Use it the next time you sign in.', password: 'Your password is changed. Other browsers are signed out.' }[what]); } catch (x) { setBad((x as Error).message); setBusy(false); } };
+  return <Dialog title={`Change ${what}`} onClose={onClose}><form className="acc-form" onSubmit={save}>
+    {what === 'password' ? <label className="field"><span>Current password</span><input type="password" autoFocus required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label> : null}
+    <label className="field"><span>{{ name: 'Name', email: 'New email', password: 'New password' }[what]}</span><input type={what === 'name' ? 'text' : what} autoFocus={what !== 'password'} required minLength={what === 'password' ? 10 : 1} maxLength={what === 'name' ? 60 : 200} autoComplete={what === 'password' ? 'new-password' : what} value={value} onChange={(e) => setValue(e.target.value)} />{what === 'password' ? <small className="tip">At least 10 characters</small> : null}</label>
+    {what === 'email' ? <label className="field"><span>Current password</span><input type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label> : null}
+    {bad ? <p className="bad" role="alert">{bad}</p> : null}<div className="acc-foot"><Button onClick={onClose}>Cancel</Button><Button type="submit" kind="ink" busy={busy}>Save</Button></div></form></Dialog>;
 }
-const Field = ({ label, value, set, type = 'text', auto }: { label: string; value: string; set(v: string): void; type?: string; auto?: string }) => <label className="field"><span>{label}</span><input type={type} autoComplete={auto} required value={value} onChange={(e) => set(e.target.value)} /></label>;
 
-function Settings({ me }: { me: Me }) {
-  const go = useNavigate(), [name, setName] = useState(me.name), [email, setEmail] = useState(me.email), [pw1, setPw1] = useState(''), [old, setOld] = useState(''), [fresh, setFresh] = useState(''), [leave, setLeave] = useState(false);
-  return <><header className="acc-head"><Face name={name} size={64} /><div><h1>{name || 'Account'}</h1><p>{me.email}</p></div><Button onClick={async () => { await api.signOut(); go('/'); }}>Sign out</Button></header>
-    <Part title="Name" about="Shown beside the versions you publish." label="Save name" run={async () => { await api.updateAccount({ name }); return 'Saved'; }}><Field label="Your name" value={name} set={setName} auto="name" /></Part>
-    <Part title="Email" about="You sign in with it." label="Change email" run={async () => { await api.updateAccount({ email, password: pw1 }); setPw1(''); return 'Saved. Use it the next time you sign in.'; }}><Field label="Email" type="email" value={email} set={setEmail} auto="email" /><Field label="Current password" type="password" value={pw1} set={setPw1} auto="current-password" /></Part>
-    <Part title="Password" about="At least 10 characters. Changing it signs you out in other browsers." label="Change password" run={async () => { await api.updateAccount({ password: old, newPassword: fresh }); setOld(''); setFresh(''); return 'Changed'; }}><Field label="Current password" type="password" value={old} set={setOld} auto="current-password" /><Field label="New password" type="password" value={fresh} set={setFresh} auto="new-password" /></Part>
-    <section className="acc-part"><div><h2>Delete account</h2><p>Removes your account, projects, versions, pictures and API keys. It cannot be undone.</p></div><div><Button kind="danger" onClick={() => setLeave(true)}>Delete account</Button></div></section>
-    {leave ? <DeleteAccount onClose={() => setLeave(false)} /> : null}</>;
+function Settings({ me, reload }: { me: Me; reload(): void }) {
+  const go = useNavigate(), [open, setOpen] = useState<Change>(), [said, setSaid] = useState('');
+  const row = (label: string, value: string, what: Change) => <div className="acc-row"><span>{label}</span><b>{value}</b><Button onClick={() => { setSaid(''); setOpen(what); }}>Change</Button></div>;
+  return <><h1>Account</h1>{said ? <p className="acc-said" role="status"><I n="check" />{said}</p> : null}
+    <section className="acc-card">{row('Name', me.name, 'name')}{row('Email', me.email, 'email')}{row('Password', '••••••••••', 'password')}</section>
+    <section className="acc-card"><div className="acc-row wide"><div><b>Sign out</b><p>Only in this browser.</p></div><Button onClick={async () => { await api.signOut(); go('/'); }}>Sign out</Button></div><div className="acc-row wide"><div><b>Delete account</b><p>Removes your projects, versions, pictures and API keys for good.</p></div><Button kind="danger" onClick={() => setOpen('delete')}>Delete</Button></div></section>
+    {open === 'delete' ? <DeleteAccount onClose={() => setOpen(undefined)} /> : open ? <Edit what={open} me={me} onClose={() => setOpen(undefined)} onDone={(t) => { setOpen(undefined); setSaid(t); reload(); }} /> : null}</>;
 }
 /** Everything the person made here goes with the account. */
 function DeleteAccount({ onClose }: { onClose(): void }) {
@@ -30,8 +34,8 @@ function DeleteAccount({ onClose }: { onClose(): void }) {
 }
 
 export function Account() {
-  useTitle('Account'); const me = useAccount();
+  useTitle('Account'); const me = useAccount(), [fresh, setFresh] = useState<Me>();
   if (DEMO) return <main className="center"><h1>No account needed</h1><p>In this demo your projects are kept in this browser.</p></main>;
   if (me === null) return <Navigate to="/signin" replace />;
-  return <main className="wrap page acc">{me ? <Settings me={me} /> : <p className="wait"><span className="spin" />Loading your account</p>}</main>;
+  return <main className="wrap page acc">{me ? <Settings me={fresh ?? me} reload={() => void api.me().then((m) => m && setFresh(m))} /> : <p className="wait"><span className="spin" />Loading your account</p>}</main>;
 }

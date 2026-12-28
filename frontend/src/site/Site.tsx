@@ -11,15 +11,12 @@ export function useAccount(): Account | null | undefined {
   return a;
 }
 
-/** A round picture made from someone's initials. */
-export const Face = ({ name, size = 36 }: { name: string; size?: number }) => <span className="face" aria-hidden="true" style={{ width: size, height: size, fontSize: size * 0.4 }}>{name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?'}</span>;
-
 function Profile({ me }: { me: Account }) {
   const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), go = useNavigate(), { key } = useLocation();
   useEffect(() => setOpen(false), [key]);
   useEffect(() => { if (!open) return; const d = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); }, k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); box.current?.querySelector('button')?.focus(); } }; window.addEventListener('pointerdown', d); window.addEventListener('keydown', k); return () => { window.removeEventListener('pointerdown', d); window.removeEventListener('keydown', k); }; }, [open]);
-  return <div className="profile" ref={box}><button type="button" aria-label="Your account" aria-expanded={open} onClick={() => setOpen(!open)}><Face name={me.name} /></button>
-    {open ? <div className="pmenu"><div><b>{me.name}</b><small>{me.email}</small></div><Link to="/account"><I n="user" s={17} />Account settings</Link><Link to="/projects"><I n="phone" s={17} />Projects</Link><button type="button" onClick={async () => { await api.signOut(); go('/'); }}><I n="out" s={17} />Sign out</button></div> : null}</div>;
+  return <div className="profile" ref={box}><button type="button" className="round" aria-label="Your account" title="Your account" aria-expanded={open} onClick={() => setOpen(!open)}><I n="user" s={19} /></button>
+    {open ? <div className="pmenu"><div><b>{me.name}</b><small>{me.email}</small></div><Link to="/account"><I n="user" s={17} />Account settings</Link><button type="button" onClick={async () => { await api.signOut(); go('/'); }}><I n="out" s={17} />Sign out</button></div> : null}</div>;
 }
 
 export function Site() {
@@ -29,8 +26,8 @@ export function Site() {
     {DEMO ? <div className="demo-note">This is a live demo. Projects are kept in this browser, and nothing is sent to a server.</div> : null}
     <header className="top"><div className="top-in">
       <Link to="/" aria-label="Panelark, start"><Logo size={21} /></Link>
-      <nav className={open ? 'open' : ''}><NavLink to="/docs/overview" className={() => (pathname.startsWith('/docs') ? 'active' : '')}>Docs</NavLink><NavLink to="/components">Components</NavLink><NavLink to="/downloads">Downloads</NavLink><NavLink to="/projects">Projects</NavLink></nav>
-      <span className="push" /><Search /><ThemeButton />
+      <nav className={open ? 'open' : ''}><NavLink to="/docs/overview" className={() => (pathname.startsWith('/docs') ? 'active' : '')}>Docs</NavLink><NavLink to="/components">Components</NavLink><NavLink to="/downloads">Downloads</NavLink><NavLink to="/projects" className="only-small">Projects</NavLink></nav>
+      <span className="push" /><Search /><NavLink to="/projects" className="toplink">Projects</NavLink><ThemeButton />
       {DEMO ? <Link className="btn ink" to="/projects">Open the editor</Link> : me ? <Profile me={me} /> : me === null ? <Link className="btn ink" to="/signin">Sign in</Link> : null}
       <IconButton icon={open ? 'close' : 'menu'} label="Menu" className="burger" onClick={() => setOpen(!open)} />
     </div></header>
