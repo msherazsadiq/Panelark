@@ -41,6 +41,7 @@ Everything you make is saved in the folder `backend/data` on your computer. Only
 3. Unzip it. Keep the folder somewhere without spaces in its path.
 4. In Android Studio choose **File**, **Open**, and pick the folder. Wait for the sync to finish.
 5. Choose **androidApp** and an emulator at the top, then press **Run**.
+6. If Android asks about devices nearby, press **Allow**. Your computer is one of them.
 
 The plant shop opens. Your project ID and public key were already inside the zip.
 

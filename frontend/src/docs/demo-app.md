@@ -17,6 +17,7 @@ Open your project's page and pick one under **Try it on a phone**:
 2. In Android Studio choose **File**, **Open**, and pick the unzipped folder.
 3. Wait for the sync to finish. The first time takes a few minutes.
 4. Choose **androidApp** and a device at the top, then press **Run**.
+5. Android 17 and newer ask whether the app may find devices nearby. Press **Allow**, because your computer is one.
 
 ## Run it on iPhone
 

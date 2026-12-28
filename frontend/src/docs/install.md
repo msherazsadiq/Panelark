@@ -65,6 +65,7 @@ Android and iOS block addresses that start with `http://`. Your real server uses
 
 ```xml title="src/debug/AndroidManifest.xml" tab="Android"
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <application android:usesCleartextTraffic="true" />
 </manifest>
 ```
@@ -76,6 +77,20 @@ Android and iOS block addresses that start with `http://`. Your real server uses
     <true/>
 </dict>
 ```
+
+From Android 17 on, people also have to allow an app to reach computers nearby. That includes the emulator reaching yours at `10.0.2.2`. Ask once, in a debug build:
+
+```kotlin title="MainActivity.kt"
+private val ask = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    if (Build.VERSION.SDK_INT >= 37) ask.launch("android.permission.ACCESS_LOCAL_NETWORK")
+    setContent { PanelarkApp(panelark) }
+}
+```
+
+Your released app talks to an `https://` address on the internet and needs none of this.
 
 ## Next
 

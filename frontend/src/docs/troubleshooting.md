@@ -16,6 +16,14 @@ Find what you see, then follow the steps.
 2. On a real phone, open the same address with your Wi-Fi address in the phone's browser.
 3. If that does not load, the computer's firewall blocks it, or the Wi-Fi keeps devices apart. Guest networks often do.
 
+### On Android 17 or newer
+
+The app shows **Loading** for a while and then this message, although the server runs. Android blocks apps from reaching computers nearby until you allow it.
+
+- The demo app asks when it opens. Press **Allow**.
+- Pressed it away? Open the phone's **Settings**, **Apps**, your app, **Permissions**, **Nearby devices**, and choose **Allow**.
+- In your own app, [declare the permission and ask for it](/docs/install#4-allow-your-own-computer-while-developing).
+
 ## "Cleartext HTTP traffic not permitted"
 
 Android blocks `http://`. [Allow it in debug builds](/docs/install#4-allow-your-own-computer-while-developing).
