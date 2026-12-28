@@ -1,0 +1,27 @@
+{
+  "app": {
+    "format": 1,
+    "id": "t",
+    "name": "T",
+    "start": "nope",
+    "screens": [
+      "home"
+    ],
+    "theme": {
+      "colors": {
+        "primary": "#000000"
+      }
+    }
+  },
+  "screens": {
+    "home": {
+      "format": 1,
+      "id": "home",
+      "layout": {
+        "id": "root",
+        "type": "column",
+        "children": []
+      }
+    }
+  }
+}

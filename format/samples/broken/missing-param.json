@@ -1,0 +1,56 @@
+{
+  "app": {
+    "format": 1,
+    "id": "t",
+    "name": "T",
+    "start": "home",
+    "screens": [
+      "home",
+      "next"
+    ],
+    "theme": {
+      "colors": {
+        "primary": "#000000"
+      }
+    }
+  },
+  "screens": {
+    "home": {
+      "format": 1,
+      "id": "home",
+      "layout": {
+        "id": "root",
+        "type": "column",
+        "children": [
+          {
+            "id": "b",
+            "type": "button",
+            "props": {
+              "text": "Go"
+            },
+            "on": {
+              "tap": [
+                {
+                  "do": "navigate",
+                  "to": "next"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "next": {
+      "format": 1,
+      "id": "next",
+      "params": [
+        "id"
+      ],
+      "layout": {
+        "id": "root",
+        "type": "column",
+        "children": []
+      }
+    }
+  }
+}

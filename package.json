@@ -1,0 +1,16 @@
+{
+  "name": "panelark",
+  "private": true,
+  "type": "module",
+  "workspaces": ["format", "backend", "frontend"],
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w frontend",
+    "start": "node backend/src/main.ts",
+    "test": "npm test -w format && npm test -w backend && npm test -w frontend",
+    "typecheck": "tsc -p format && tsc -p backend && tsc -p frontend",
+    "sync:mobile": "node format/scripts/generate.ts && node scripts/sync-mobile.mjs"
+  },
+  "devDependencies": { "typescript": "^5.9.0", "@types/node": "^22.0.0" }
+}

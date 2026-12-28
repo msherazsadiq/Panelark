@@ -1,0 +1,14 @@
+Panelark
+Copyright 2026 Muhammad Sheraz Sadiq
+
+This product is licensed under the Apache License, Version 2.0.
+
+The demo app in backend/templates/demo started from the Kotlin Multiplatform
+App Template by JetBrains (https://github.com/Kotlin/KMP-App-Template),
+licensed under the Apache License, Version 2.0.
+
+The fonts Instrument Sans, Inter and JetBrains Mono are installed from npm and
+are licensed under the SIL Open Font License 1.1.
+
+The name "Panelark" and the Panelark logo are not covered by the license.
+See TRADEMARKS.md.

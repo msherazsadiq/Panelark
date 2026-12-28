@@ -1,0 +1,13 @@
+{
+  "name": "@panelark/format",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./samples": "./src/samples.ts" },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "check": "node src/cli.ts",
+    "generate": "node scripts/generate.ts"
+  },
+  "devDependencies": { "ajv": "^8.17.0" }
+}

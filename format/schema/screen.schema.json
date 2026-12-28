@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Panelark screen",
+  "type": "object",
+  "required": [
+    "format",
+    "id",
+    "layout"
+  ],
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "params": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          },
+          "loading": {
+            "type": "string"
+          },
+          "empty": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "state": {
+      "type": "object"
+    },
+    "layout": {
+      "$ref": "#/$defs/node"
+    },
+    "on": {
+      "type": "object",
+      "properties": {
+        "screenOpen": {
+          "$ref": "#/$defs/actions"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "description": "Built in: column, row, stack, scroll, list, card, spacer, text, image, icon, divider, badge, button, textField, switch, checkbox, select, topBar, bottomTabs, sheet. Your own components are allowed too."
+        },
+        "name": {
+          "type": "string"
+        },
+        "props": {
+          "type": "object"
+        },
+        "style": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "fill",
+                    "wrap"
+                  ]
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "height": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "fill",
+                    "wrap"
+                  ]
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "padding": {
+              "type": "number"
+            },
+            "paddingX": {
+              "type": "number"
+            },
+            "paddingY": {
+              "type": "number"
+            },
+            "gap": {
+              "type": "number"
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^(\\$[A-Za-z][A-Za-z0-9]*|#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?)$"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^(\\$[A-Za-z][A-Za-z0-9]*|#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?)$"
+            },
+            "radius": {
+              "type": "number"
+            },
+            "borderColor": {
+              "type": "string",
+              "pattern": "^(\\$[A-Za-z][A-Za-z0-9]*|#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?)$"
+            },
+            "borderWidth": {
+              "type": "number"
+            },
+            "shadow": {
+              "type": "boolean"
+            },
+            "align": {
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch"
+              ]
+            },
+            "justify": {
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "between"
+              ]
+            },
+            "weight": {
+              "type": "number"
+            },
+            "fontSize": {
+              "type": "number"
+            },
+            "fontWeight": {
+              "enum": [
+                "regular",
+                "medium",
+                "bold"
+              ]
+            },
+            "textAlign": {
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ]
+            },
+            "position": {
+              "enum": [
+                "topStart",
+                "topCenter",
+                "topEnd",
+                "centerStart",
+                "center",
+                "centerEnd",
+                "bottomStart",
+                "bottomCenter",
+                "bottomEnd"
+              ]
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "repeat": {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "items": {
+              "type": "string"
+            },
+            "as": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            }
+          }
+        },
+        "showIf": {
+          "type": "object",
+          "required": [
+            "value"
+          ],
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "equals": {},
+            "notEquals": {},
+            "greater": {
+              "type": "number"
+            },
+            "less": {
+              "type": "number"
+            },
+            "empty": {
+              "type": "boolean"
+            }
+          }
+        },
+        "bind": {
+          "type": "string"
+        },
+        "on": {
+          "type": "object",
+          "properties": {
+            "tap": {
+              "$ref": "#/$defs/actions"
+            },
+            "change": {
+              "$ref": "#/$defs/actions"
+            }
+          }
+        },
+        "fallback": {
+          "$ref": "#/$defs/node"
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "do"
+        ],
+        "properties": {
+          "do": {
+            "type": "string",
+            "description": "One of: navigate, back, setState, submit, refresh, openSheet, closeSheet, openUrl, toast, native"
+          },
+          "onSuccess": {
+            "$ref": "#/$defs/actions"
+          },
+          "onError": {
+            "$ref": "#/$defs/actions"
+          }
+        }
+      }
+    }
+  }
+}
