@@ -23,7 +23,39 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run build:site
       - name: Test the server on PostgreSQL
         run: npm test -w backend
         env: { TEST_DATABASE_URL: "postgres://panelark:test@localhost:5432/panelark" }
-      - run: docker build -t panelark .
+      - name: Run it with Docker, as the documentation says
+        run: |
+          cp .env.example .env
+          sed -i "s|^PANELARK_SECRET=.*|PANELARK_SECRET=$(openssl rand -hex 32)|; s|^PANELARK_PASSWORD=.*|PANELARK_PASSWORD=only-for-this-check|; s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" .env
+          docker compose up -d --build
+          for i in $(seq 40); do curl -fs localhost:8080/v1/info && break; sleep 2; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/v1/projects)" = 401
+          curl -fs -c jar -X POST localhost:8080/v1/auth/login -d '{"password":"only-for-this-check"}'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H "Cookie: panelark=$(awk '/panelark/ {print $7}' jar)" localhost:8080/v1/projects)" = 200
+          docker compose down
+
+  demo:
+    # The app people download has to open and build.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Make a project, publish it and download its app
+        run: |
+          (npm start > server.log 2>&1 &)
+          for i in $(seq 40); do curl -fs localhost:8080/v1/info && break; sleep 1; done
+          id=$(curl -fs -X POST localhost:8080/v1/projects -d '{"name":"Tom & Jerry'"'"'s shop"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).id')
+          curl -fs -X POST "localhost:8080/v1/projects/$id/publish" -d '{}'
+          curl -fs -o app.zip "localhost:8080/v1/projects/$id/download/android"
+          mkdir app && cd app && unzip -q ../app.zip && ls
+      - run: cd app/* && ./gradlew :androidApp:assembleDebug
