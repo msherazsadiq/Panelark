@@ -1,0 +1,13 @@
+{
+  "name": "@panelark/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch-path=src --watch-path=../format/src src/main.ts",
+    "start": "node src/main.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": { "@electric-sql/pglite": "^0.3.0", "@panelark/format": "0.1.0", "fflate": "^0.8.2", "pg": "^8.13.0" },
+  "devDependencies": { "@types/pg": "^8.11.0" }
+}
