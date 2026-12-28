@@ -45,6 +45,8 @@ jobs:
           KEY: ${{ secrets.PANELARK_KEY }}
 ```
 
+The server has to be reachable from GitHub, so this is for a server of your own and not for your computer.
+
 ## If a key leaks
 
 Remove it on the project page. It stops working at once. Then look at **Versions**: the list shows which key published what.

@@ -1,0 +1,11 @@
+{
+  // AWS Amplify reads this file. It puts the public website online, never the editor.
+  "name": "panelark-website",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build:site",
+    "output_directory": "frontend/dist-site"
+  },
+  // For addresses that match no page. The website then shows "There is nothing here".
+  "spa_fallback": "/index.html"
+}

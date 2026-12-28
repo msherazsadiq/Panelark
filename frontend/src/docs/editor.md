@@ -6,7 +6,7 @@ Every screen of your app sits on one canvas. Add components on the left, change 
 
 | Place | What is there |
 | --- | --- |
-| Left, **Add** | Components, icons and pictures to drag in |
+| Left, **Add** | Components to drag in, and ready-made parts such as a sign-in form |
 | Left, **Data** | What your app shows. Click a field to put it on the open screen |
 | Left, **Layers** | All screens, and the parts of the selected one |
 | Middle | The canvas |
@@ -27,13 +27,21 @@ Components are placed by [rows and columns](/docs/layout), not by exact position
 
 ## Change text quickly
 
-Double-click a text or button and type.
+Double-click a text, button or label and type on the screen itself. `Enter` finishes, `Esc` puts the old text back. Text that comes from your data is changed on the right.
 
 ## Add a screen
 
 Press the plus next to **Screens**. Drag a screen by its name to move it on the canvas. Its place on the canvas has no effect on the app.
 
-## Copy from the website
+## Add a ready-made part
+
+At the end of **Add** you find whole parts: sign in, product grid, settings, feedback and more. Click one to put it on the open screen. `Ctrl Z` takes it off again.
+
+## The right mouse button
+
+It opens a menu on any component: edit, copy, duplicate, move, put in a row, column or card, delete.
+
+## Copy from the component pages
 
 Open any [component page](/components), press **Copy for the editor**, then click a screen and paste.
 
@@ -48,7 +56,7 @@ Open any [component page](/components), press **Copy for the editor**, then clic
 | `Shift` and click | Select more than one |
 | `Up`, `Down` | Move among neighbors |
 | `Esc` | Select nothing |
-| `Ctrl` and scroll | Zoom |
+| `Ctrl` and scroll | Zoom. The percentage at the bottom right goes to full size and back |
 | `Ctrl S` | Save now |
 
 On a Mac, use Command instead of Ctrl.

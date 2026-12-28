@@ -8,7 +8,7 @@ export const NAV: { title: string; groups: { title: string; pages: string[] }[] 
     { title: 'Design', pages: ['editor', 'layout', 'navigation', 'flow', 'theme', 'images-icons', 'forms', 'lists-data', 'preview'] },
     { title: 'Publish', pages: ['publish', 'rollback', 'app-versions', 'api-keys'] },
     { title: 'Build', pages: ['connect-api', 'own-components', 'native-functions', 'offline', 'monitoring', 'testing'] },
-    { title: 'Your server', pages: ['self-host', 'configuration', 'security', 'backups'] },
+    { title: 'Your server', pages: ['self-host', 'static-files', 'configuration', 'security', 'backups'] },
   ] },
   { title: 'Reference', groups: [
     { title: 'Format', pages: ['screen-format', 'components', 'actions', 'values', 'styles'] },

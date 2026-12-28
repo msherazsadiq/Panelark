@@ -6,10 +6,15 @@ Run Panelark on your computer, open the demo app on a phone and change it withou
 
 ## Before you begin
 
-- Node.js 22.18 or newer. Check with `node -v`.
-- Android Studio 2025.3 or newer, with an emulator or an Android phone.
+| You need | Check it |
+| --- | --- |
+| [Node.js](https://nodejs.org) 22.18 or newer | `node -v` |
+| [Git](https://git-scm.com), or the [zip](https://github.com/msherazsadiq/Panelark/archive/refs/heads/main.zip) | `git --version` |
+| [Android Studio](https://developer.android.com/studio) 2025.3 or newer, with an emulator or a phone | **About** in its menu |
 
-## 1. Start the server and the website
+It works on Mac, Windows and Linux. You do not need an account, a database or a server.
+
+## 1. Start Panelark
 
 ```bash title="Terminal"
 git clone https://github.com/msherazsadiq/Panelark.git
@@ -18,27 +23,32 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The database is built in, so there is nothing else to install.
+Wait for the line `Panelark is running`, then open [localhost:5173](http://localhost:5173). Keep the terminal open: closing it stops Panelark. Next time you need only the last line, `npm run dev`.
+
+:::note Where your work is
+Everything you make is saved in the folder `backend/data` on your computer. Only this computer can open the editor.
+:::
 
 ## 2. Create a project
 
-1. Choose **Sign in**, then create an account. It is stored on your computer.
-2. Press **New project** and keep **Plant shop**. You get three connected screens with example data.
-3. Press **Publish**, then **Publish** again. This is version 1.
+1. Press **New project**, keep **Plant shop** and press **Create project**. The editor opens with three connected screens and example data.
+2. Press **Publish**, then **Publish** again. This is version 1.
 
 ## 3. Get the demo app
 
-1. Open the project's page and choose **Android app** under **Try it on a phone**.
-2. Unzip it and open the folder in Android Studio.
-3. Wait for the sync, choose an emulator and press **Run**.
+1. Press the bird at the top left to go to the project's page.
+2. Under **Try it on a phone**, choose **Android app**.
+3. Unzip it. Keep the folder somewhere without spaces in its path.
+4. In Android Studio choose **File**, **Open**, and pick the folder. Wait for the sync to finish.
+5. Choose **androidApp** and an emulator at the top, then press **Run**.
 
 The plant shop opens. Your project ID and public key were already inside the zip.
 
 ## 4. Change it
 
-1. In the editor, click the headline and type something else.
-2. Press **Publish**.
-3. Close the app and open it again.
+1. In the editor, double-click the headline and type something else.
+2. Press **Publish**, twice.
+3. Close the app fully and open it again.
 
 The new headline is there, and you did not build anything.
 
@@ -50,11 +60,14 @@ Press **Preview** in the editor and scan the code with the phone. The app follow
 
 | What you see | What to do |
 | --- | --- |
-| "The Panelark server could not be reached" | Keep `npm run dev` running. On a real phone, use [your computer's address](/docs/troubleshooting#the-phone-cannot-reach-the-server). |
-| "Nothing has been published" | Press Publish in the editor once. |
-| Gradle sync fails | Check that Android Studio is 2025.3 or newer. See [Troubleshooting](/docs/troubleshooting). |
+| `npm` is not found | Install Node.js, then open a new terminal |
+| "Panelark is not running" | Run `npm run dev` again and keep that terminal open |
+| "The Panelark server could not be reached" on a real phone | Use [your computer's address](/docs/troubleshooting#the-phone-cannot-reach-the-server) |
+| "Nothing has been published" | Press Publish in the editor once |
+| Gradle sync fails | Check that Android Studio is 2025.3 or newer. See [Troubleshooting](/docs/troubleshooting) |
 
 ## Next
 
-- [Add Panelark to your own app](/docs/install)
-- [Show data from your API](/docs/connect-api)
+1. [Add the library to your own app](/docs/install)
+2. [Show data from your API](/docs/connect-api)
+3. Before you release: [run your own server](/docs/self-host), or [use plain web hosting](/docs/static-files)

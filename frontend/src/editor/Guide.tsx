@@ -11,7 +11,7 @@ export function Guide() {
   const first = (type: string) => { for (const s of [draft.screens[draft.app.start], ...Object.values(draft.screens)]) { let hit: string | undefined; walk(s.layout, (n) => { if (n.type === type) hit ??= n.id; }); if (hit) return { screen: s.id, nodes: [hit] }; } };
   const show = (type: string) => { const p = first(type); if (p) { useStore.getState().select(p); say('panelark-fit', p.screen); } };
   const steps = [
-    { id: 'edit', name: 'Change something', about: 'Click any text on a screen and type in the panel on the right. New components are under Add on the left.', go: 'Show me', run: () => { show('text'); setTimeout(() => say('panelark-edit-text'), 450); }, ok: edited || done.edit },
+    { id: 'edit', name: 'Change something', about: 'Double-click any text on a screen and type. New components are under Add on the left.', go: 'Show me', run: () => { show('text'); setTimeout(() => say('panelark-edit-text'), 450); }, ok: edited || done.edit },
     { id: 'connect', name: 'Connect two screens', about: 'Point at a button. Dots appear on its sides. Drag one to another screen, and tapping the button opens it.', go: 'Show me', run: () => show('button'), ok: done.connect },
     { id: 'data', name: 'Show your data', about: 'Open Data on the left and click a field to put it on the screen. Paste an answer from your own API as the example.', go: 'Open Data', run: () => say('panelark-left', 'data'), ok: done.data },
     { id: 'preview', name: 'Try it', about: 'Tap through the app here, or scan the code to see it on your phone.', go: 'Open Preview', run: () => say('panelark-open', 'preview'), ok: done.preview },

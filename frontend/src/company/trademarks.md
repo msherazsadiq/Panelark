@@ -22,3 +22,7 @@ The code is open source. The name "Panelark" and the bird logo are not part of t
 ## Other names
 
 Android is a trademark of Google LLC. iPhone, iOS and Xcode are trademarks of Apple Inc. Kotlin is a trademark of the Kotlin Foundation. This project is not connected to them.
+
+## Questions
+
+Ask through [Contact](/contact).

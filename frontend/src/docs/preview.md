@@ -14,7 +14,7 @@ Press **Preview**. The phone picture works: taps, forms, sheets and tabs, with y
 
 The app now follows every edit within about a second. It uses your example data, so your API is not needed.
 
-If the camera does not offer to open the link, copy it and paste it into the demo app's first screen. Some Android camera apps only open web addresses.
+If the camera does not offer to open the link, or you use an emulator, press **Copy the link** and paste it into the first screen of the [example app](/docs/demo-app#or-run-the-library-s-own-example). Some Android camera apps only open web addresses.
 
 ## In your own app
 

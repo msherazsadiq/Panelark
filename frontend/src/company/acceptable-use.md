@@ -1,6 +1,6 @@
 # Acceptable use
 
-Panelark can change an app that is already on people's phones. That needs trust, so there are a few rules.
+Panelark can change an app that is already on people's phones. That needs trust, so please follow these rules.
 
 ## Do not publish
 
@@ -10,16 +10,20 @@ Panelark can change an app that is already on people's phones. That needs trust,
 - Content that sexualizes children, or that promotes violence or hatred against people.
 - Changes that hide from app store reviewers what the app really does.
 
-## Do not
+## In the project
 
-- Try to get into other people's accounts or projects.
-- Overload the server or go around its limits.
-- Use an account to send spam.
+In issues, discussions and pull requests:
 
-## What happens
+- Be kind. Criticize the work, not the person.
+- Do not post other people's private information.
+- Do not advertise.
 
-We may take a version offline, block a project or close an account. In serious cases this happens at once. If you think we were wrong, [tell us](/contact).
+We remove what breaks these rules, and may block who posted it.
+
+## What we can do
+
+You run Panelark yourself, so we cannot stop a version or close a project. We can answer questions from app stores and authorities about how Panelark works, and we do not help people who break these rules. The [Apache License 2.0](/license) alone decides what you may do with the code.
 
 ## Seen something?
 
-[Report it](/contact) with the name of the app and what you saw.
+If an app harms people, report it to the store it is in: [Google Play](https://support.google.com/googleplay/android-developer/contact/policy_violation_report) or [Apple](https://reportaproblem.apple.com). If it misuses the Panelark name, [tell us](/contact).

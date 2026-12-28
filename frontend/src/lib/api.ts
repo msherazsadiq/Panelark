@@ -1,25 +1,23 @@
 import type { Cover, DemoKind, Draft, Fit, Issue } from '@panelark/format';
-import { demoApi } from './demo.ts';
 
-declare const __DEMO__: boolean;
-export const DEMO = __DEMO__;
+declare const __SITE__: boolean, __EMBED__: boolean;
+/** The public website: home, documentation and components, with no editor and no server. */
+export const SITE = __SITE__;
+/** The website inside another page, where the address bar is not ours. */
+export const EMBED = __EMBED__;
 
-export interface Account { id: string; email: string; name: string }
 export interface ProjectInfo { id: string; name: string; rev: number; publicKey: string; keyId: string; previewToken: string; createdAt: string; updatedAt: string; live?: number | null; screens?: number; cover?: Cover }
 export interface Version { version: number; note: string; rollbackOf?: number; by: string; publishedAt: string }
 export interface AppReport { appVersion: string; library: string; platform: string; lastSeen: string; fit: Fit; screens: Record<string, { fit: Fit; components: string[] }> }
 export interface Check { issues: Issue[]; changes: { screen?: string; what: 'added' | 'removed' | 'changed' }[]; apps: AppReport[] }
 export interface ApiKey { id: string; name: string; hint: string; createdAt: string; lastUsedAt?: string | null }
-export interface ServerInfo { serverUrl: string; lanUrl?: string; signups: boolean }
+/** `access` is "in", or what is missing: the password, or being at the computer it runs on. */
+export interface ServerInfo { serverUrl: string; lanUrl?: string; access: 'in' | 'password' | 'elsewhere'; password: boolean }
 
 export interface Api {
   info(): Promise<ServerInfo>;
-  me(): Promise<Account | null>;
-  signUp(name: string, email: string, password: string): Promise<Account>;
-  signIn(email: string, password: string): Promise<Account>;
+  signIn(password: string): Promise<void>;
   signOut(): Promise<void>;
-  deleteAccount(password: string): Promise<void>;
-  updateAccount(change: { name?: string; email?: string; password?: string; newPassword?: string }): Promise<Account>;
   projects(): Promise<ProjectInfo[]>;
   create(name: string, template: 'shop' | 'blank'): Promise<ProjectInfo>;
   project(id: string): Promise<ProjectInfo & { draft: Draft }>;
@@ -36,6 +34,8 @@ export interface Api {
   upload(id: string, file: File): Promise<{ src: string }>;
   pictures(id: string): Promise<{ src: string }[]>;
   download(id: string, kind: DemoKind): Promise<Blob>;
+  /** The live version as files for any web hosting. */
+  files(id: string): Promise<Blob>;
   assetUrl(src: string): string;
 }
 
@@ -47,18 +47,15 @@ async function call(method: string, path: string, body?: unknown): Promise<any> 
   catch { throw new ApiError(0, 'offline', 'The Panelark server did not answer. Check that it is running.'); }
   if ((r.headers.get('content-type') ?? '').includes('zip')) return r.blob();
   const v = await r.json().catch(() => null);
+  if (r.status === 401 && v?.error === 'signed-out') window.dispatchEvent(new Event('panelark-locked'));
   if (!r.ok) throw new ApiError(r.status, v?.error ?? 'offline', v?.message ?? 'The Panelark server did not answer. Check that it is running.');
   return v;
 }
 const p = (id: string, rest = '') => `/projects/${encodeURIComponent(id)}${rest}`;
 
-const httpApi: Api = {
+export const api: Api = {
   info: () => call('GET', '/info'),
-  me: () => call('GET', '/auth/me').catch((e) => { if (e.status === 401) return null; throw e; }),
-  signUp: (name, email, password) => call('POST', '/auth/signup', { name, email, password }),
-  signIn: (email, password) => call('POST', '/auth/login', { email, password }),
-  updateAccount: (change) => call('PUT', '/auth/me', change),
-  deleteAccount: (password) => call('DELETE', '/auth/me', { password }),
+  signIn: (password) => call('POST', '/auth/login', { password }),
   signOut: () => call('POST', '/auth/logout'),
   projects: () => call('GET', '/projects'),
   create: (name, template) => call('POST', '/projects', { name, template }),
@@ -76,7 +73,6 @@ const httpApi: Api = {
   upload: (id, file) => call('POST', p(id, '/assets'), file),
   pictures: (id) => call('GET', p(id, '/assets')),
   download: (id, kind) => call('GET', p(id, `/download/${kind}`)),
-  assetUrl: (src) => (src.startsWith('asset:') ? `/v1/assets/${encodeURIComponent(src.slice(6))}` : src),
+  files: (id) => call('GET', p(id, '/export')),
+  assetUrl: (src) => (!src.startsWith('asset:') ? src : SITE ? `${EMBED ? '.' : ''}/plants/${src.slice(6)}.png` : `/v1/assets/${encodeURIComponent(src.slice(6))}`),
 };
-
-export const api: Api = DEMO ? demoApi : httpApi;

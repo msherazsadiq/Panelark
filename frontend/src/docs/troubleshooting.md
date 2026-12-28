@@ -66,6 +66,18 @@ Another program uses it. Stop it, or choose another port with `PORT=8090 npm run
 
 Node.js is too old. Use 22.18 or newer.
 
+## "Open it on its own computer"
+
+You opened Panelark from another computer, and it has no password. Set `PANELARK_PASSWORD` and start it again. Phones do not need this.
+
+## "Panelark is not running"
+
+The website is open, but the server behind it is not. Look at the terminal where you ran `npm run dev`, and start it again.
+
+## I forgot the password
+
+It is in the settings of your server, as `PANELARK_PASSWORD`. Change it there and start the server again. Your projects stay.
+
 ## Still stuck?
 
 Look in [Questions](/docs/faq) or [ask on GitHub](/contact). Say which version of the app, library and phone you use, and include the message.

@@ -4,7 +4,7 @@ A small, complete app made for your project. The server address, project ID, pub
 
 ## Download it
 
-Open your project's page, or [Downloads](/downloads), and pick one:
+Open your project's page and pick one under **Try it on a phone**:
 
 | Download | Opens in | For |
 | --- | --- | --- |
@@ -25,6 +25,10 @@ Open your project's page, or [Downloads](/downloads), and pick one:
 3. Choose a simulator and press **Run**.
 
 For a real iPhone, first choose your team in Xcode under **Signing & Capabilities**.
+
+## Or run the library's own example
+
+The [Panelark-Mobile](https://github.com/msherazsadiq/Panelark-Mobile) project has the same app, without a project inside. Open it in Android Studio, choose **androidApp** and press **Run**. Then paste a preview link from the editor, or fill in `PanelarkConfig.kt`. Use it when you want to change the library.
 
 ## Use a real phone
 

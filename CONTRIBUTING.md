@@ -11,14 +11,14 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The website and editor reload when you save.
+Open http://localhost:5173. The editor reloads when you save. The public website is `npm run site`.
 
 ## Before you send a pull request
 
 ```bash
 npm run typecheck
 npm test
-npm run build
+npm run build && npm run build:site
 ```
 
 ## Rules

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { DEMO } from '../lib/api.ts';
 import { copy, did, duplicate, nudge, pasteText, removeSelected, useGuide, useStore } from '../lib/store.ts';
 import { Bird, Button, I, IconButton, ThemeButton, useTitle } from '../lib/ui.tsx';
 import { Canvas } from './Canvas.tsx';
@@ -44,13 +43,13 @@ export default function Editor() {
     };
     const pasted = (e: ClipboardEvent) => { if ((e.target as HTMLElement).closest?.('input,textarea,select') || document.querySelector('dialog[open]') || useFlowUi.getState().on) return; e.preventDefault(); pasteText(e.clipboardData?.getData('text/plain') ?? ''); };
     const leave = (e: BeforeUnloadEvent) => { if (useStore.getState().save !== 'saved') { void flush(); e.preventDefault(); } }, want = (e: Event) => setDlg((e as CustomEvent).detail);
-    window.addEventListener('keydown', key); window.addEventListener('paste', pasted); window.addEventListener('beforeunload', leave); window.addEventListener('panelark-open', want);
-    return () => { window.removeEventListener('keydown', key); window.removeEventListener('paste', pasted); window.removeEventListener('beforeunload', leave); window.removeEventListener('panelark-open', want); };
+    window.addEventListener('keydown', key); window.addEventListener('paste', pasted); window.addEventListener('beforeunload', leave); window.addEventListener('panelark-open', want); window.addEventListener('panelark-unlocked', flush);
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('paste', pasted); window.removeEventListener('beforeunload', leave); window.removeEventListener('panelark-open', want); window.removeEventListener('panelark-unlocked', flush); };
   }, []);
   useEffect(() => { if (dlg === 'preview') did('preview'); }, [dlg]);
   if (error) return <main className="center"><h1>This project did not open</h1><p>{error}</p><Link className="btn ink" to="/projects">Your projects</Link></main>;
   if (!draft || !info) return <main className="center"><p className="wait"><span className="spin" />Opening the project</p></main>;
-  const saved = { saved: DEMO ? 'Saved in this browser' : 'Saved', waiting: 'Saving', saving: 'Saving', failed: 'Not saved', conflict: 'Changed in another window' }[save];
+  const saved = { saved: 'Saved', waiting: 'Saving', saving: 'Saving', failed: 'Not saved', conflict: 'Changed in another window' }[save];
   return <div className="editor-all"><main className="small"><Bird size={44} /><h1>The editor needs more room</h1><p>Open it on a computer, or turn your tablet sideways. You can still try your app here.</p><Button kind="ink" icon="play" onClick={() => setDlg('preview')}>Try the app</Button><Link className="btn" to={`/projects/${id}`}>Back to the project</Link></main><div className="editor" style={{ gridTemplateColumns: `${sizes[0]}px minmax(0, 1fr) ${sizes[1]}px` }}>
     <header className="bar">
       <Link to={`/projects/${id}`} className="home" aria-label="Back to the project"><Bird size={30} /></Link><div className="pname"><b>{draft.app.name}</b><small className={save === 'failed' || save === 'conflict' ? 'bad' : ''}>{saved}{save === 'failed' ? <button type="button" onClick={() => void flush()}>Try again</button> : save === 'conflict' ? <button type="button" onClick={() => void open(id)}>Load the newest</button> : null}</small></div>

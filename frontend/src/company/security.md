@@ -16,6 +16,6 @@ You get an answer within a week. When a fix is ready, it is published together w
 
 ## Which versions are fixed
 
-The newest version of the server and the library.
+The newest version of Panelark and the library. If you run Panelark on a server, update it when a security release comes out. Choose **Watch**, **Custom**, **Releases** on GitHub to hear about them.
 
-To read how Panelark protects apps and accounts, see [Security in the documentation](/docs/security).
+To read how Panelark protects apps and your editor, see [Security in the documentation](/docs/security).

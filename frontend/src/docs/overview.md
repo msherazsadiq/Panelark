@@ -6,6 +6,8 @@ You add one library to your app and release it once. After that, layouts, text, 
 
 <!--diagram:system-->
 
+You run Panelark yourself, on your computer or your own server. It is free, and there is no account to make.
+
 ## The three parts
 
 | Part | What it does |
@@ -28,7 +30,7 @@ You add one library to your app and release it once. After that, layouts, text, 
 It works well for screens that change often: home pages, offers, onboarding, catalogs, forms, settings and help. It is not made for games, video editors, maps with heavy interaction or anything that needs its own drawing. You can mix both, because [one screen](/docs/one-screen) can live inside an app you wrote yourself.
 
 :::note Where the project stands
-Panelark is new, at version 0.1. The library is not on Maven Central yet, and there is no hosted service, so you [run the server yourself](/docs/self-host). Try it on something small first.
+Panelark is new, at version 0.1. The library is not on Maven Central yet. Try it on something small first.
 :::
 
 ## Where to go next

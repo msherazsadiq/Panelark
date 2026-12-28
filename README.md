@@ -8,11 +8,11 @@ Your team places components on a canvas, connects screens with arrows and presse
 
 ![The editor, with three connected screens](docs/images/editor.png)
 
-> Version 0.1. Panelark is new. The mobile library is not on Maven Central yet, and there is no hosted service, so you run the server yourself.
+> Version 0.1. Panelark is new, and the mobile library is not on Maven Central yet.
 
-## Try it
+## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 22.18 or newer. The database is built in.
+You need [Node.js](https://nodejs.org) 22.18 or newer. There is no account to make and no database to install.
 
 ```bash
 git clone https://github.com/msherazsadiq/Panelark.git
@@ -21,9 +21,12 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:5173**, create an account and a project. The documentation is on the same website, under **Docs**.
+1. Open **http://localhost:5173** and press **New project**. The plant shop is a good start.
+2. Double-click a text to change it, then press **Publish**.
+3. On the project's page, download the **Android app**. Open it in Android Studio and press **Run**.
+4. Change something, publish, and open the app again.
 
-To see your screens on a phone, open your project's page and download the demo app. Your project's values are already inside.
+Your work stays in `backend/data` on your computer, and only your computer can open the editor. The full documentation is in the app under **Docs**.
 
 ## What it does
 
@@ -31,6 +34,7 @@ To see your screens on a phone, open your project's page and download the demo a
 - **Flow.** See each screen as steps: data comes in from your API, and every tap leads to what happens next.
 - **Publish.** Every version is checked, numbered and signed. Going back takes two clicks.
 - **Old apps.** Before you publish, see what each installed app version will show.
+- **Yours.** Runs on your computer, your server, or as signed files on any web hosting.
 - **Safe by design.** Screens are data. The app accepts only versions signed with your key, and your customers' data never passes through Panelark.
 
 ![The Flow view of a product page](docs/images/flow.png)
@@ -49,9 +53,9 @@ flowchart LR
 | Folder | What it holds |
 | --- | --- |
 | `format/` | The screen format: types, checker, schemas and samples. Everything else follows it |
-| `backend/` | The server: accounts, projects, publishing, signing and the HTTP API |
+| `backend/` | The server: projects, publishing, signing and the HTTP API |
 | `backend/templates/demo/` | The demo app people download |
-| `frontend/` | The website, the documentation and the editor |
+| `frontend/` | The editor and the documentation, and the public website |
 
 The library for phones is in [Panelark-Mobile](https://github.com/msherazsadiq/Panelark-Mobile).
 
@@ -59,20 +63,23 @@ The library for phones is in [Panelark-Mobile](https://github.com/msherazsadiq/P
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Server on 8080 and website on 5173, both reload when you save |
+| `npm run dev` | Panelark on your computer, at localhost:5173 |
+| `npm run site` | The public website, at localhost:5174 |
 | `npm test` | All tests |
 | `npm run typecheck` | Checks types |
 | `npm run build` then `npm start` | Runs everything on port 8080, as on a real server |
 | `npm run check -w format -- <folder>` | Checks a project from the command line |
 
-## Run it for real
+## Run it on a server
 
 ```bash
 cp .env.example .env   # fill it in
 docker compose up -d
 ```
 
-It listens on port 8080 of the same machine. Put a web server with HTTPS in front of it, and read the pages about your own server and backups in the documentation first.
+It listens on port 8080 of the same machine, and opens with the password in `.env`. Put a web server with HTTPS in front of it. The page [Run your own server](frontend/src/docs/self-host.md) has every step.
+
+No server? [Put the published files on any web hosting](frontend/src/docs/static-files.md).
 
 ## Help
 

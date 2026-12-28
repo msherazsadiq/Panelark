@@ -104,11 +104,12 @@ export function removeSelected() {
 }
 /** Leaves out parts whose container is selected too. */
 const tops = (s: NonNullable<ReturnType<typeof sel>>) => s.nodes.filter((id) => { let p = parentOf(s.view, id)?.parent; while (p) { if (s.nodes.includes(p.id)) return false; p = parentOf(s.view, p.id)?.parent; } return id !== s.view.layout.id; });
-let clipboard: Node[] = [];
-export function copy() { const s = sel(); if (!s?.nodes.length) return false; clipboard = tops(s).map((id) => structuredClone(find(s.view, id)!)); if (clipboard.length) void copyText(JSON.stringify(clipboard.length === 1 ? clipboard[0] : clipboard, null, 2)); return clipboard.length > 0; }
+let clipboard: Node[] = [], copiedAt = 0;
+export function copy() { const s = sel(); if (!s?.nodes.length) return false; clipboard = tops(s).map((id) => structuredClone(find(s.view, id)!)); copiedAt = Date.now(); if (clipboard.length) void copyText(JSON.stringify(clipboard.length === 1 ? clipboard[0] : clipboard, null, 2)); return clipboard.length > 0; }
 /** Accepts components copied from the website or from another project. */
 export function pasteText(text: string) {
-  try {
+  // Right after copying, the computer's own clipboard can still hold what was there before.
+  if (Date.now() - copiedAt > 800) try {
     const v = JSON.parse(text), list = Array.isArray(v) ? v : [v], ok = (n: any): boolean => !!n && typeof n === 'object' && typeof n.type === 'string' && typeof n.id === 'string' && (n.children === undefined || (Array.isArray(n.children) && n.children.every(ok)));
     if (list.length && list.every(ok)) clipboard = list;
   } catch { /* Ordinary text. Paste what was copied here last. */ }
@@ -124,6 +125,16 @@ export function paste() {
     // Inputs from somewhere else need their state values here too.
     for (const c of clipboard) walk(c, (x) => { if (x.bind && !(x.bind in (s.state ??= {}))) s.state[x.bind] = x.type === 'switch' || x.type === 'checkbox' ? false : ''; }); });
   useStore.getState().select({ screen: sc, nodes: ids });
+}
+/** Puts a ready-made part on the open screen. An empty screen takes it as its content. */
+export function addPart(nodes: Node[], state: Record<string, Json> = {}, screen?: string) {
+  const { draft, pick } = useStore.getState(); if (!draft) return; const sc = screen ?? pick?.screen ?? draft.app.start, ids: string[] = [];
+  edit((d) => { const s = d.screens[sc], root = s.layout, taken = idsIn(s), list = (root.children ??= []), end = list.findIndex((c) => c.type === 'bottomTabs' || c.type === 'sheet'); let at = end < 0 ? list.length : end;
+    // A new screen has one empty column. The part takes its place.
+    const empty = list.findIndex((c) => c.type === 'column' && !c.children?.length); if (empty >= 0) { list.splice(empty, 1); at = empty; }
+    for (const n of nodes) { const k = copyInto(n, taken); ids.push(k.id); list.splice(n.type === 'sheet' ? list.length : at++, 0, k); }
+    s.state = { ...state, ...s.state }; });
+  useStore.getState().select({ screen: sc, nodes: ids.slice(0, 1) });
 }
 export function duplicate() { const keep = clipboard; if (copy()) paste(); clipboard = keep; }
 /** Moves the selection up or down among its neighbors. */

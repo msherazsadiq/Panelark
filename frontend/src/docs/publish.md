@@ -22,6 +22,10 @@ A phone asks when the app opens. If it has the last version it shows that, gets 
 
 If someone else changed the draft after you opened the Publish window, the server asks you to check again. It never publishes something you have not seen.
 
+## Where phones get it
+
+From [your own server](/docs/self-host), or from [any web hosting](/docs/static-files) where you put the published files.
+
 ## From a build system
 
 Use an [API key](/docs/api-keys) to publish without the editor.

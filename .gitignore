@@ -1,6 +1,7 @@
 node_modules/
 dist/
-dist-demo/
+dist-site/
+dist-embed/
 build/
 coverage/
 backend/data/
@@ -14,7 +15,6 @@ backend/data/
 .idea/
 .vscode/
 .claude/settings.local.json
-frontend/public/demo-template.json
 CLAUDE.md
 .claude/
 .sync/

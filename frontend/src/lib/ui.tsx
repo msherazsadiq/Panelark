@@ -46,9 +46,7 @@ export function useLoad<T>(run: () => Promise<T>, deps: unknown[]) {
   return { ...v, reload: () => again((x) => x + 1) };
 }
 export const ago = (d: string) => { const s = (Date.now() - new Date(d).getTime()) / 1000; return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : s < 7 * 86400 ? `${Math.floor(s / 86400)} d ago` : new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
-export async function save(blob: Blob, name: string) {
-  // The live demo runs inside a page that saves files its own way.
-  const host = (window as any).claude?.use; if (typeof host === 'function') { const d = await host('downloads'); if (!d) throw new Error('This page cannot save files. Run Panelark on your computer to get the demo app.'); try { await d.save({ filename: name, data: blob }); } catch (e) { if (!/cancel|declin|denied/i.test(String((e as { code?: string }).code ?? e))) throw e; } return; }
+export function save(blob: Blob, name: string) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10_000); }
 
 export function ThemeButton() {

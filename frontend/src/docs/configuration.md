@@ -9,7 +9,7 @@ Every setting is an environment variable.
 | `DATABASE_URL` | Built-in database | A PostgreSQL address. Use one for real apps |
 | `PANELARK_SECRET` | Made for you while developing | Encrypts signing keys. At least 32 characters. Required when `NODE_ENV=production` |
 | `PANELARK_PUBLIC_URL` | Taken from the request | The address people and phones use |
-| `PANELARK_SIGNUPS` | `on` | `off` stops new accounts |
+| `PANELARK_PASSWORD` | None: only this computer can open the editor | Opens the editor from anywhere. At least 10 characters. Required with a public address or `NODE_ENV=production` |
 | `PANELARK_TRUST_PROXY` | `off` | `on` when it runs behind your own web server |
 | `PANELARK_DATA_DIR` | `backend/data` | Where the built-in database and secret are kept |
 | `PANELARK_STATIC_DIR` | `frontend/dist` | The built website |
@@ -20,7 +20,7 @@ Every setting is an environment variable.
 | --- | --- |
 | A draft | 5 MB |
 | A picture | 5 MB |
-| Sign-ups from one address | 20 an hour |
+| Password tries from one address | 20 in 10 minutes |
 | App versions remembered per project | 200 |
 
 ## The built-in database

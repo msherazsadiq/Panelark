@@ -1,43 +1,45 @@
 # Terms of use
 
-These terms cover this website and the Panelark server you are using through it. They were last changed on 28 December 2026.
+These terms cover this website. They were last changed on 28 December 2026.
 
-## Who runs this
+## In short
 
-Panelark is software that anyone can run on their own server. The person or company that gave you this address runs this one, and is "we" on this page. If that is not the Panelark project, their own terms may apply too.
+Read, copy and use what is here. The software is free, comes without a promise that it fits your needs, and what you publish with it is your responsibility.
 
-## Your account
+## Who we are
 
-You need to be old enough to agree to a contract where you live. Give a real email address, keep your password to yourself, and tell us if someone else got in. You are responsible for what happens in your account.
+This website belongs to the Panelark open source project, run by Muhammad Sheraz Sadiq. "We" on this page means the project.
 
-## What is yours
+## The software
 
-Your screens, pictures and texts stay yours. You allow us to store them, make copies and send them to phones, only to run the service for you. That ends when you delete them, apart from copies in backups, which disappear with time.
+Panelark's code is under the [Apache License 2.0](/license). That license, and not this page, says what you may do with it. You run Panelark on your own computer or server. We do not run it for you, and we cannot see or change what you make with it.
 
-## What you may not do
+## The documentation
 
-Follow the [acceptable use rules](/acceptable-use). We can stop publishing, or close an account, when someone breaks them. When we can, we tell you first and give you time to fix it.
+You may use the examples in the documentation in your own projects, also commercial ones, without asking. The text is part of the source code and has the same license.
 
-## App stores and your users
+## The name and logo
 
-You decide what you publish and to whom. You make sure that your app follows the rules of the app stores, the law, and what you promised your users.
+They are not covered by the license. The [name and logo rules](/trademarks) say how you may use them.
+
+## What you make with it
+
+Your screens, pictures and texts are yours. You decide what you publish and to whom. You make sure that your app follows the law, the rules of the app stores, and what you promised the people who use it. Please also follow the [acceptable use](/acceptable-use) rules.
+
+## Links
+
+We link to other websites where they help. We do not control them and are not responsible for what is on them.
 
 ## No warranty
 
-Panelark is free software. The service is provided as it is. We do not promise that it always works, never loses anything, or fits your purpose. Keep your own copy of anything important.
+This website and the software are provided as they are. We try to keep the documentation right, but we do not promise that it has no mistakes, that the website is always there, or that the software fits your purpose. Test before you publish to real people, and keep backups.
 
 ## What we are liable for
 
-As far as the law allows, we are not liable for lost profit, lost data, or damage that follows from using or not being able to use the service. Nothing here takes away rights that the law says cannot be taken away.
-
-## Ending
-
-You can delete your account in your [account settings](/account) at any time. Installed apps keep showing the last screens they saved. We can end the service, and will give at least 30 days' notice when we can.
+As far as the law allows, we are not liable for lost profit, lost data, or damage that follows from using this website or the software. Nothing here takes away rights that the law says cannot be taken away.
 
 ## Changes
 
-If these terms change, the date at the top changes. For important changes we show a notice on this site before they apply.
-
-The code itself is under the [Apache License 2.0](/license), which these terms do not change.
+If these terms change, the date at the top changes. The [history of this page](https://github.com/msherazsadiq/Panelark/commits/main/frontend/src/company/terms.md) is public.
 
 [Contact us](/contact) with questions.

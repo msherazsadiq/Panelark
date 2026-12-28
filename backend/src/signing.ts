@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, createPrivateKey, createPublicKey, generateKeyPairSync, hkdfSync, randomBytes, scrypt, sign, timingSafeEqual, verify } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createPrivateKey, createPublicKey, generateKeyPairSync, hkdfSync, randomBytes, sign, verify } from 'node:crypto';
 import type { Envelope, Release } from '@panelark/format';
 
 export const sha256 = (v: string | Uint8Array) => createHash('sha256').update(v).digest('hex');
@@ -29,7 +29,3 @@ export function seal(release: Release, keyId: string, lockedKey: string, secret:
 }
 export const isGenuine = (e: Envelope, publicKey: string) =>
   verify('sha256', Buffer.from(e.payload, 'base64'), createPublicKey({ key: Buffer.from(publicKey, 'base64'), type: 'spki', format: 'der' }), Buffer.from(e.signature, 'base64'));
-
-const stretch = (password: string, salt: Buffer) => new Promise<Buffer>((ok, no) => scrypt(password.normalize('NFKC'), salt, 32, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) => (e ? no(e) : ok(k))));
-export async function hashPassword(password: string) { const salt = randomBytes(16); return `${salt.toString('base64')}:${(await stretch(password, salt)).toString('base64')}`; }
-export async function samePassword(password: string, stored: string) { const [salt, hash] = stored.split(':').map((s) => Buffer.from(s, 'base64')); return timingSafeEqual(await stretch(password, salt), hash); }

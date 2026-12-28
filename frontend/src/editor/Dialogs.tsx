@@ -1,7 +1,7 @@
 import type { Endpoint } from '@panelark/format';
 import qrcode from 'qrcode-generator';
 import { useEffect, useState } from 'react';
-import { DEMO, api } from '../lib/api.ts';
+import { api } from '../lib/api.ts';
 import type { Check } from '../lib/api.ts';
 import { useStore } from '../lib/store.ts';
 import { find } from '../lib/tree.ts';
@@ -15,7 +15,7 @@ export function Publish({ onClose }: { onClose(): void }) {
   const go = async () => { setBusy(true); setError(undefined); try { const i = useStore.getState().info!; const r = await api.publish(i.id, i.rev, note); useStore.setState({ info: { ...i, live: r.version } }); setDone(r.version); } catch (e) { setError((e as Error).message); } setBusy(false); };
   const show = (screen?: string, node?: string) => { onClose(); if (!screen) return; const s = useStore.getState().draft!.screens[screen]; select({ screen, nodes: node && s && find(s, node) && node !== s.layout.id ? [node] : [] }); window.dispatchEvent(new CustomEvent('panelark-fit', { detail: screen })); };
   const title = (id: string) => useStore.getState().draft!.screens[id]?.title || id;
-  if (done) return <Dialog title="Published" onClose={onClose} foot={<Button kind="ink" onClick={onClose}>Done</Button>}><div className="done"><span><I n="check" s={30} w={3} /></span><h3>Version {done} is live</h3><p>{DEMO ? 'In this demo nothing is sent to phones. With a server running, installed apps show it the next time they open.' : 'Installed apps show it the next time they open.'}</p></div></Dialog>;
+  if (done) return <Dialog title="Published" onClose={onClose} foot={<Button kind="ink" onClick={onClose}>Done</Button>}><div className="done"><span><I n="check" s={30} w={3} /></span><h3>Version {done} is live</h3><p>Installed apps show it the next time they open.</p></div></Dialog>;
   return <Dialog title="Publish" wide onClose={onClose} foot={<><span className="bad">{error}</span><Button onClick={onClose}>Cancel</Button><Button kind="ink" busy={busy} disabled={!c || errors.length > 0 || (!c.changes.length && !!info?.live)} onClick={go}>{c && !c.changes.length && info?.live ? 'Nothing to publish' : 'Publish'}</Button></>}>
     {failed ? <p className="bad">{failed}</p> : !c ? <p className="wait"><span className="spin" />Checking every screen</p> : <div className="pub">
       <div>
@@ -51,7 +51,7 @@ export function Preview({ onClose }: { onClose(): void }) {
   return <Dialog title="Preview" wide onClose={onClose}><div className="previewbox">
     <div className="phone"><Player key={run} draft={draft} start={run ? undefined : pick?.screen} dark={dark} /></div>
     <div><h3>Try it here</h3><p>Taps, arrows, forms and sheets work. Data comes from your examples.</p><div className="btnrow"><Button onClick={() => setRun(run + 1)}>Start again</Button><Button icon={dark ? 'sun' : 'moon'} onClick={() => setDark(!dark)}>{dark ? 'Light' : 'Dark'}</Button></div>
-      <h3>See it on a phone</h3>{DEMO ? <p>The live demo has no server for a phone to connect to. When you run Panelark, a code appears here.</p> : <><p>Install the Panelark player, then scan this with the phone’s camera. The phone follows your edits while you work.</p><Qr text={link} /><p className="tip">The phone has to reach {server || 'your server'}. On your own computer, use the same Wi-Fi.</p><Button onClick={async () => { const r = await api.renewPreview(info.id); useStore.setState({ info: { ...info, ...r } }); }}>Make a new code</Button><p className="tip">Anyone with the code can see the draft. A new code turns the old one off.</p></>}</div>
+      <h3>See it on a phone</h3><p>Run the <a href="/docs/demo-app" target="_blank">demo app</a> on it once, then scan this with the phone’s camera. The phone follows your edits while you work.</p><Qr text={link} /><p className="tip">The phone has to reach {server || 'your server'}. On your own computer, use the same Wi-Fi.</p><Copy text={link} label="Copy the link" /><Button onClick={async () => { const r = await api.renewPreview(info.id); useStore.setState({ info: { ...info, ...r } }); }}>Make a new code</Button><p className="tip">Anyone with the code can see the draft. A new code turns the old one off.</p></div>
   </div></Dialog>;
 }
 
@@ -59,14 +59,25 @@ export function Sample({ value, onChange }: { value: unknown; onChange(v: never)
   const [t, setT] = useState(() => JSON.stringify(value ?? null, null, 2)), [bad, setBad] = useState('');
   return <><textarea className="mono" rows={9} spellCheck={false} aria-label="Example response" value={t} onChange={(e) => { setT(e.target.value); try { onChange(JSON.parse(e.target.value) as never); setBad(''); } catch (x) { setBad((x as Error).message); } }} />{bad ? <p className="bad">Not valid JSON yet. {bad}</p> : null}</>;
 }
+/** Asks an API once, from this browser, and keeps the answer as the example. */
+function FromApi({ path, onGot }: { path: string; onGot(v: never): void }) {
+  const [url, setUrl] = useState(''), [busy, setBusy] = useState(false), [said, setSaid] = useState<{ bad: boolean; t: string }>();
+  const get = async () => { setBusy(true); setSaid(undefined); try {
+    const u = new URL(url.trim()); if (!/^https?:$/.test(u.protocol)) throw new Error('Use an address that starts with https:// or http://.');
+    const r = await fetch(u, { credentials: 'omit', headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(`Your API answered with ${r.status}.`);
+    const v = await r.json().catch(() => { throw new Error('The answer is not JSON.'); }), few = Array.isArray(v) ? v.slice(0, 8) : v; if (JSON.stringify(few).length > 200_000) throw new Error('The answer is very long. Paste a shorter one below.');
+    onGot(few as never); setSaid({ bad: false, t: Array.isArray(v) ? `Got ${v.length} items${v.length > 8 ? ' and kept the first 8' : ''}.` : 'Got one item.' });
+  } catch (e) { setSaid({ bad: true, t: e instanceof TypeError ? (/URL/.test(e.message) ? 'That is not a full address. It starts with https://.' : 'The browser could not read it. Many APIs allow only their own website. Open the address in a new tab, copy the answer and paste it below.') : (e as Error).message }); } setBusy(false); };
+  return <div className="fromapi"><form onSubmit={(e) => { e.preventDefault(); void get(); }}><input aria-label="Address of your API" className="mono" placeholder={`https://api.example.com${path}`} value={url} onChange={(e) => setUrl(e.target.value)} /><Button type="submit" icon="download" busy={busy} disabled={!url.trim()}>Get example</Button></form>{said ? <p className={said.bad ? 'bad' : 'ok'} role="status">{said.t}</p> : null}</div>;
+}
 export function DataDialog({ onClose }: { onClose(): void }) {
-  const draft = useStore((s) => s.draft)!, { edit } = useStore.getState(), [open, setOpen] = useState(0);
+  const draft = useStore((s) => s.draft)!, { edit } = useStore.getState(), [open, setOpen] = useState(0), [got, setGot] = useState(0);
   const name = (v: string) => v.replace(/[^A-Za-z0-9._-]/g, ''), free = (b: string, l: { name: string }[]) => { let n = b, i = 2; while (l.some((x) => x.name === n)) n = `${b}${i++}`; return n; };
   const rename = (i: number, v: string) => edit((d) => { const old = d.sources[i].name; d.sources[i].name = name(v); for (const s of Object.values(d.screens)) for (const x of Object.values(s.data ?? {})) if (x.source === old) x.source = name(v); }, `sn${i}`);
   return <Dialog title="Data" wide onClose={onClose} foot={<Button kind="ink" onClick={onClose}>Done</Button>}>
     <p className="lead">Screens use names such as products.list. The app holds the real addresses, so a screen can never send anything to an unknown server.</p>
     <h3>Sources <small>what screens show</small></h3>
-    {draft.sources.map((s, i) => <div key={i} className="src"><div className="srchead"><input aria-label="Source name" value={s.name} onChange={(e) => rename(i, e.target.value)} /><span>GET</span><input aria-label="Path" className="mono" value={s.path} onChange={(e) => edit((d) => { d.sources[i].path = e.target.value; }, `sp${i}`)} /><Button kind="plain" onClick={() => setOpen(open === i ? -1 : i)}>{open === i ? 'Hide example' : 'Example'}</Button><IconButton icon="trash" label="Remove source" onClick={() => edit((d) => { d.sources.splice(i, 1); })} /></div>{open === i ? <><p className="tip">Paste a real response from your API. The editor draws your screens with it. It is never published.</p><Sample key={i} value={s.sample} onChange={(v) => edit((d) => { d.sources[i].sample = v; }, `sv${i}`)} /></> : null}</div>)}
+    {draft.sources.map((s, i) => <div key={i} className="src"><div className="srchead"><input aria-label="Source name" value={s.name} onChange={(e) => rename(i, e.target.value)} /><span>GET</span><input aria-label="Path" className="mono" value={s.path} onChange={(e) => edit((d) => { d.sources[i].path = e.target.value; }, `sp${i}`)} /><Button kind="plain" onClick={() => setOpen(open === i ? -1 : i)}>{open === i ? 'Hide example' : 'Example'}</Button><IconButton icon="trash" label="Remove source" onClick={() => edit((d) => { d.sources.splice(i, 1); })} /></div>{open === i ? <><p className="tip">The editor draws your screens with an example answer from your API. Get one, or paste it. It is never published.</p><FromApi path={s.path} onGot={(v) => { edit((d) => { d.sources[i].sample = v; }); setGot((n) => n + 1); }} /><Sample key={`${i}-${got}`} value={s.sample} onChange={(v) => edit((d) => { d.sources[i].sample = v; }, `sv${i}`)} /></> : null}</div>)}
     <Button icon="plus" onClick={() => { edit((d) => { d.sources.push({ name: free('items.list', d.sources), path: '/items', sample: [{ id: '1', name: 'First item' }, { id: '2', name: 'Second item' }] }); }); setOpen(draft.sources.length); }}>Add source</Button>
     <h3>Endpoints <small>where forms send</small></h3>
     {draft.endpoints.map((s, i) => <div key={i} className="src"><div className="srchead"><input aria-label="Endpoint name" value={s.name} onChange={(e) => edit((d) => { d.endpoints[i].name = name(e.target.value); }, `en${i}`)} /><select aria-label="Method" value={s.method} onChange={(e) => edit((d) => { d.endpoints[i].method = e.target.value as Endpoint['method']; })}>{['POST', 'PUT', 'PATCH', 'DELETE'].map((m) => <option key={m}>{m}</option>)}</select><input aria-label="Path" className="mono" value={s.path} onChange={(e) => edit((d) => { d.endpoints[i].path = e.target.value; }, `ep${i}`)} /><IconButton icon="trash" label="Remove endpoint" onClick={() => edit((d) => { d.endpoints.splice(i, 1); })} /></div></div>)}

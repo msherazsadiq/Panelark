@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { Server } from 'node:http';
@@ -11,12 +12,11 @@ import type { Config } from './config.ts';
 import type { Db, Query, Row } from './db.ts';
 import { HttpError, Limiter, Router, fail, readBytes } from './http.ts';
 import type { Ctx } from './http.ts';
-import { hashPassword, newKeys, samePassword, seal, sha256, token } from './signing.ts';
+import { newKeys, seal, sha256, token } from './signing.ts';
 
 const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const MB = 1024 * 1024, DAY = 86_400_000;
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.txt': 'text/plain; charset=utf-8' };
-const DUMMY = await hashPassword('no such account');
 
 const imageType = (b: Buffer) =>
   b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? 'image/png'
@@ -28,7 +28,7 @@ const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]
 const lanAddress = () => Object.values(networkInterfaces()).flat().find((n) => n && n.family === 'IPv4' && !n.internal)?.address;
 
 export function createApp(cfg: Config, db: Db): Server {
-  const r = new Router(), signIns = new Limiter(20, 10 * 60_000), signUps = new Limiter(20, 60 * 60_000);
+  const r = new Router(), tries = new Limiter(20, 10 * 60_000);
   const text = (v: unknown, name: string, max: number, min = 1): string => {
     const s = typeof v === 'string' ? v.trim() : '';
     if (s.length < min || s.length > max) fail(400, 'bad-value', `${name} has to be ${min} to ${max} characters long.`);
@@ -36,19 +36,23 @@ export function createApp(cfg: Config, db: Db): Server {
   };
 
   // ---- who is asking ----
+  // There are no accounts. One password opens everything, and without one only this computer gets in.
   const cookie = (c: Ctx) => /(?:^|;\s*)panelark=([^;]+)/.exec(c.req.headers.cookie ?? '')?.[1];
-  const account = async (c: Ctx): Promise<Row> => {
-    const t = cookie(c), row = t && (await db.q('select a.* from sessions s join accounts a on a.id = s.account_id where s.token = $1 and s.expires_at > now()', [sha256(t)]))[0];
-    return row || fail(401, 'signed-out', 'Sign in first.');
+  const lockId = cfg.password ? createHmac('sha256', cfg.secret).update(cfg.password).digest('hex') : '';
+  const HERE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
+  /** Asked on this computer, for this computer. The name in the address is checked too, so that another website cannot point its own name here. */
+  const isHere = (c: Ctx) => /^(::1|127\.|::ffff:127\.)/.test(c.req.socket.remoteAddress ?? '') && HERE.test(c.req.headers.host ?? '') && !c.req.headers['x-forwarded-for'] && !c.req.headers.forwarded;
+  const state = async (c: Ctx): Promise<'in' | 'password' | 'elsewhere'> => {
+    if (!cfg.password) return isHere(c) ? 'in' : 'elsewhere';
+    const t = cookie(c);
+    return t && (await db.q('select 1 as x from sessions where token = $1 and lock = $2 and expires_at > now()', [sha256(t), lockId])).length ? 'in' : 'password';
   };
-  const startSession = async (c: Ctx, id: string) => {
-    const t = token(32);
-    await db.q('delete from sessions where expires_at < now()');
-    await db.q('insert into sessions values ($1, $2, $3)', [sha256(t), id, new Date(Date.now() + 30 * DAY)]);
-    const secure = (cfg.publicUrl ?? '').startsWith('https:') ? '; Secure' : '';
-    c.res.setHeader('Set-Cookie', `panelark=${t}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${30 * 86400}${secure}`);
+  const enter = async (c: Ctx) => {
+    const s = await state(c);
+    if (s === 'password') fail(401, 'signed-out', 'Enter the password first.');
+    if (s === 'elsewhere') fail(403, 'only-here', 'This Panelark has no password, so it opens only on the computer it runs on. To use it from other computers, set PANELARK_PASSWORD.');
   };
-  /** The project, if this person owns it or, where allowed, sent one of its API keys. */
+  /** The project, for someone in the editor or, where allowed, for one of its API keys. */
   const project = async (c: Ctx, allowKey = false): Promise<{ p: Row; by: string }> => {
     const bearer = /^Bearer (.+)$/.exec(c.req.headers.authorization ?? '')?.[1];
     if (bearer) {
@@ -58,74 +62,43 @@ export function createApp(cfg: Config, db: Db): Server {
       await db.q('update api_keys set last_used_at = now() where id = $1', [k.id]);
       return { p: (await db.q('select * from projects where id = $1', [c.params.id]))[0], by: `API key ${k.name}` };
     }
-    const a = await account(c), p = (await db.q('select * from projects where id = $1 and owner_id = $2', [c.params.id, a.id]))[0];
-    return { p: p ?? fail(404, 'no-project', 'There is no project with this id in your account.'), by: a.name };
+    await enter(c);
+    return { p: (await db.q('select * from projects where id = $1', [c.params.id]))[0] ?? fail(404, 'no-project', 'There is no project with this id.'), by: 'Editor' };
   };
 
   const origin = (c: Ctx) => cfg.publicUrl ?? `http://${c.req.headers.host ?? `localhost:${cfg.port}`}`;
   const view = (p: Row) => ({ id: p.id, name: p.name, rev: p.rev, publicKey: p.public_key, keyId: p.key_id, previewToken: p.preview_token, createdAt: p.created_at, updatedAt: p.updated_at });
 
-  // ---- accounts ----
-  r.on('GET', '/v1/info', async (c) => ({ format: FORMAT_VERSION, signups: cfg.signups, serverUrl: origin(c), lanUrl: cfg.publicUrl ? undefined : lanAddress() && `http://${lanAddress()}:${cfg.port}` }));
-  r.on('POST', '/v1/auth/signup', async (c) => {
-    if (!cfg.signups) fail(403, 'signups-off', 'New accounts are turned off on this server.');
-    if (!signUps.allow(c.ip)) fail(429, 'slow-down', 'Too many new accounts from here. Try again later.');
-    const b = await c.json(), email = text(b.email, 'The email', 200, 3).toLowerCase(), name = text(b.name, 'Your name', 80);
-    if (!/^[^\s@]+@[^\s@]+$/.test(email)) fail(400, 'bad-value', 'That is not an email address.');
-    if (typeof b.password !== 'string' || b.password.length < 10 || b.password.length > 200) fail(400, 'bad-value', 'The password needs at least 10 characters.');
-    const id = token(12);
-    const made = await db.q('insert into accounts (id, email, name, password) values ($1, $2, $3, $4) on conflict (email) do nothing returning id', [id, email, name, await hashPassword(b.password)]);
-    if (!made.length) fail(409, 'email-used', 'There is already an account with this email. Sign in instead.');
-    await startSession(c, id);
-    return { id, email, name };
-  });
+  // ---- the door ----
+  r.on('GET', '/v1/info', async (c) => ({ format: FORMAT_VERSION, access: await state(c), password: !!cfg.password, serverUrl: origin(c), lanUrl: cfg.publicUrl ? undefined : lanAddress() && `http://${lanAddress()}:${cfg.port}` }));
+  const setCookie = (c: Ctx, value: string, age: number) => c.res.setHeader('Set-Cookie', `panelark=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${(cfg.publicUrl ?? '').startsWith('https:') ? '; Secure' : ''}`);
   r.on('POST', '/v1/auth/login', async (c) => {
-    if (!signIns.allow(c.ip)) fail(429, 'slow-down', 'Too many tries. Wait ten minutes and try again.');
-    const b = await c.json(), a = (await db.q('select * from accounts where email = $1', [String(b.email ?? '').trim().toLowerCase()]))[0];
-    const ok = await samePassword(String(b.password ?? '').slice(0, 200), a?.password ?? DUMMY);
-    if (!a || !ok) fail(401, 'wrong-login', 'The email or password is not right.');
-    await startSession(c, a.id);
-    return { id: a.id, email: a.email, name: a.name };
+    if (!cfg.password) fail(400, 'no-password', 'This Panelark has no password.');
+    if (!tries.allow(c.ip)) fail(429, 'slow-down', 'Too many tries. Wait ten minutes and try again.');
+    const given = createHmac('sha256', cfg.secret).update(String((await c.json()).password ?? '').slice(0, 500)).digest('hex');
+    if (!timingSafeEqual(Buffer.from(given), Buffer.from(lockId))) fail(401, 'wrong-password', 'That password is not right.');
+    const t = token(32);
+    await db.q('delete from sessions where expires_at < now() or lock <> $1', [lockId]);
+    await db.q('insert into sessions (token, lock, expires_at) values ($1, $2, $3)', [sha256(t), lockId, new Date(Date.now() + 30 * DAY)]);
+    setCookie(c, t, 30 * 86400);
+    return { ok: true };
   });
   r.on('POST', '/v1/auth/logout', async (c) => {
     const t = cookie(c); if (t) await db.q('delete from sessions where token = $1', [sha256(t)]);
-    c.res.setHeader('Set-Cookie', 'panelark=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+    setCookie(c, '', 0);
     return { ok: true };
   });
-  r.on('PUT', '/v1/auth/me', async (c) => {
-    const a = await account(c), b = await c.json(), name = text(b.name ?? a.name, 'Your name', 60), email = String(b.email ?? a.email).trim().toLowerCase(), fresh = b.newPassword;
-    if (!/^[^\s@]+@[^\s@]+$/.test(email)) fail(400, 'bad-value', 'That is not an email address.');
-    if (fresh !== undefined && (typeof fresh !== 'string' || fresh.length < 10 || fresh.length > 200)) fail(400, 'bad-value', 'The new password needs at least 10 characters.');
-    // Someone who finds an open computer must not be able to take over the account.
-    if (email !== a.email || fresh !== undefined) {
-      if (!signIns.allow(c.ip)) fail(429, 'slow-down', 'Too many tries. Wait ten minutes and try again.');
-      if (!await samePassword(String(b.password ?? '').slice(0, 200), a.password)) fail(403, 'wrong-login', 'The current password is not right.');
-    }
-    if (email !== a.email && (await db.q('select 1 as x from accounts where email = $1', [email])).length) fail(409, 'email-used', 'There is already an account with this email.');
-    await db.q('update accounts set name = $1, email = $2, password = $3 where id = $4', [name, email, fresh === undefined ? a.password : await hashPassword(fresh), a.id]);
-    // A new password signs out every other browser.
-    if (fresh !== undefined) await db.q('delete from sessions where account_id = $1 and token <> $2', [a.id, sha256(cookie(c)!)]);
-    return { id: a.id, email, name };
-  });
-  r.on('DELETE', '/v1/auth/me', async (c) => {
-    const a = await account(c), b = await c.json(), row = (await db.q('select password from accounts where id = $1', [a.id]))[0];
-    if (!signIns.allow(c.ip)) fail(429, 'slow-down', 'Too many tries. Wait ten minutes and try again.');
-    if (!await samePassword(String(b.password ?? '').slice(0, 200), row.password)) fail(403, 'wrong-login', 'The password is not right.');
-    await db.q('delete from accounts where id = $1', [a.id]);
-    c.res.setHeader('Set-Cookie', 'panelark=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
-    return { ok: true };
-  });
-  r.on('GET', '/v1/auth/me', async (c) => { const a = await account(c); return { id: a.id, email: a.email, name: a.name }; });
 
   // ---- projects ----
   r.on('GET', '/v1/projects', async (c) => {
-    const a = await account(c);
-    return (await db.q('select p.*, (select max(version) from releases where project_id = p.id) as live from projects p where owner_id = $1 order by updated_at desc', [a.id])).map((p) => ({ ...view(p), live: p.live, screens: Object.keys(JSON.parse(p.draft).screens).length, cover: cover(JSON.parse(p.draft)) }));
+    await enter(c);
+    return (await db.q('select p.*, (select max(version) from releases where project_id = p.id) as live from projects p order by updated_at desc')).map((p) => ({ ...view(p), live: p.live, screens: Object.keys(JSON.parse(p.draft).screens).length, cover: cover(JSON.parse(p.draft)) }));
   });
   r.on('POST', '/v1/projects', async (c) => {
-    const a = await account(c), b = await c.json(), name = text(b.name, 'The project name', 60), id = `${slug(name)}-${token(4).replace(/[^a-z0-9]/gi, 'x').toLowerCase()}`, k = newKeys(cfg.secret);
-    const row = (await db.q('insert into projects (id, owner_id, name, draft, key_id, public_key, private_key, preview_token) values ($1, $2, $3, $4, $5, $6, $7, $8) returning *',
-      [id, a.id, name, JSON.stringify(newDraft(id, name, b.template === 'blank' ? 'blank' : 'shop')), k.keyId, k.publicKey, k.privateKey, token(18)]))[0];
+    await enter(c);
+    const b = await c.json(), name = text(b.name, 'The project name', 60), id = `${slug(name)}-${token(4).replace(/[^a-z0-9]/gi, 'x').toLowerCase()}`, k = newKeys(cfg.secret);
+    const row = (await db.q('insert into projects (id, name, draft, key_id, public_key, private_key, preview_token) values ($1, $2, $3, $4, $5, $6, $7) returning *',
+      [id, name, JSON.stringify(newDraft(id, name, b.template === 'blank' ? 'blank' : 'shop')), k.keyId, k.publicKey, k.privateKey, token(18)]))[0];
     return view(row);
   });
   r.on('GET', '/v1/projects/:id', async (c) => { const { p } = await project(c, true); const live = (await db.q('select max(version) as v from releases where project_id = $1', [p.id]))[0].v; return { ...view(p), live, draft: JSON.parse(p.draft) }; });
@@ -192,6 +165,10 @@ export function createApp(cfg: Config, db: Db): Server {
   });
 
   // ---- pictures ----
+  const picture = async (id: string): Promise<{ type: string; bytes: Uint8Array } | undefined> => {
+    const own = /^[a-z]+$/.test(id) && join(dir('../assets'), `${id}.png`);
+    return own && existsSync(own) ? { type: 'image/png', bytes: readFileSync(own) } : (await db.q('select type, bytes from assets where id = $1', [id]))[0] as any;
+  };
   r.on('POST', '/v1/projects/:id/assets', async (c) => {
     const { p } = await project(c), b = await c.bytes(5 * MB), type = imageType(b) ?? fail(415, 'not-a-picture', 'Use a PNG, JPEG, WebP or GIF picture.');
     const id = sha256(Buffer.concat([Buffer.from(p.id), b])).slice(0, 32);
@@ -200,8 +177,7 @@ export function createApp(cfg: Config, db: Db): Server {
   });
   r.on('GET', '/v1/projects/:id/assets', async (c) => { const { p } = await project(c); return (await db.q('select id from assets where project_id = $1 order by created_at desc', [p.id])).map((a) => ({ id: a.id, src: `asset:${a.id}` })); });
   r.on('GET', '/v1/assets/:asset', async (c) => {
-    const id = c.params.asset, builtIn = /^[a-z]+$/.test(id) && join(dir('../assets'), `${id}.png`);
-    const a = builtIn && existsSync(builtIn) ? { type: 'image/png', bytes: readFileSync(builtIn) } : (await db.q('select type, bytes from assets where id = $1', [id]))[0] ?? fail(404, 'no-picture', 'There is no such picture.');
+    const a = await picture(c.params.asset) ?? fail(404, 'no-picture', 'There is no such picture.');
     c.res.writeHead(200, { 'Content-Type': a.type, 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' }).end(Buffer.from(a.bytes));
   });
 
@@ -213,6 +189,14 @@ export function createApp(cfg: Config, db: Db): Server {
     return { id, name, key };
   });
   r.on('DELETE', '/v1/projects/:id/keys/:key', async (c) => { const { p } = await project(c); await db.q('delete from api_keys where id = $1 and project_id = $2', [c.params.key, p.id]); return { ok: true }; });
+
+  // ---- files for any web hosting: the same addresses as this server, so apps need no change ----
+  r.on('GET', '/v1/projects/:id/export', async (c) => {
+    const { p } = await project(c, true), row = (await db.q('select * from releases where project_id = $1 order by version desc limit 1', [p.id]))[0] ?? fail(404, 'not-published', 'Nothing has been published for this project yet.');
+    const content = Buffer.from(row.payload, 'base64').toString(), files: Record<string, Uint8Array> = { [`v1/projects/${p.id}/release`]: Buffer.from(JSON.stringify({ keyId: p.key_id, payload: row.payload, signature: row.signature })), '.nojekyll': new Uint8Array() };
+    for (const id of new Set([...(content + p.draft).matchAll(/"asset:([\w-]+)"/g)].map((m) => m[1]))) { const a = await picture(id); if (a) files[`v1/assets/${id}`] = a.bytes; }
+    c.res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${slug(p.name)}-version-${row.version}.zip"`, 'Cache-Control': 'no-store' }).end(Buffer.from(zipSync(files)));
+  });
 
   // ---- demo app ----
   r.on('GET', '/v1/projects/:id/download/:kind', async (c) => {
@@ -247,9 +231,9 @@ export function createApp(cfg: Config, db: Db): Server {
     try {
       res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'same-origin'); res.setHeader('X-Frame-Options', 'SAMEORIGIN');
       if (!c.url.pathname.startsWith('/v1/')) { if (req.method !== 'GET' && req.method !== 'HEAD') fail(405, 'method', 'Not allowed here.'); return serveFile(c) as void; }
-      // A web page on another site must not be able to act with someone's cookie.
+      // A web page on another site must not be able to act for the person at this computer.
       if (req.method !== 'GET' && req.headers.origin && !req.headers.authorization) {
-        const from = new URL(req.headers.origin).host;
+        let from = ''; try { from = new URL(req.headers.origin).host; } catch { /* Not an address, for example null. */ }
         if (from !== req.headers.host && from !== (cfg.publicUrl && new URL(cfg.publicUrl).host) && req.headers['sec-fetch-site'] !== 'same-origin') fail(403, 'other-site', 'This request came from another website.');
       }
       const found = r.find(req.method ?? 'GET', c.url.pathname);

@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "npm run build -w frontend",
+    "site": "npm run site -w frontend",
+    "build:site": "npm run build:site -w frontend",
     "start": "node backend/src/main.ts",
     "test": "npm test -w format && npm test -w backend && npm test -w frontend",
     "typecheck": "tsc -p format && tsc -p backend && tsc -p frontend",

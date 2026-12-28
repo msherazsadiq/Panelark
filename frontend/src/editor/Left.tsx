@@ -2,17 +2,21 @@ import { COMPONENTS } from '@panelark/format';
 import type { Node } from '@panelark/format';
 import { useEffect, useState } from 'react';
 import { Button, I, IconButton } from '../lib/ui.tsx';
-import { addComponent, addScreen, did, fieldsOf, removeScreen, showData, useStore } from '../lib/store.ts';
+import { BLOCKS } from '../docs/examples.ts';
+import { addComponent, addPart, addScreen, did, fieldsOf, removeScreen, showData, useStore } from '../lib/store.ts';
 import { startDrag } from './dnd.ts';
 
 const GROUPS = ['Content', 'Input', 'Layout', 'App frame'] as const;
 
+const PART_ICON: Record<string, string> = { 'sign-in': 'lock', onboarding: 'image', 'product-grid': 'list', 'product-page': 'card', cart: 'check', profile: 'user', settings: 'switch', 'empty-state': 'info', feedback: 'textField' };
 function Add() {
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(''), w = q.trim().toLowerCase(), say = useStore((s) => s.say);
+  const parts = Object.entries(BLOCKS).filter(([, b]) => `${b.title} ${b.about}`.toLowerCase().includes(w)), none = !parts.length && !Object.values(COMPONENTS).some((c) => `${c.label} ${c.help}`.toLowerCase().includes(w));
   return <div className="scroll">
     <label className="find"><I n="search" s={16} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a component" aria-label="Find a component" /></label>
-    {GROUPS.map((g) => { const list = Object.entries(COMPONENTS).filter(([, c]) => c.group === g && c.label.toLowerCase().includes(q.toLowerCase())); return list.length ? <section key={g}><h3>{g}</h3><div className="palette">{list.map(([t, c]) => <button key={t} type="button" title={c.help} onPointerDown={(e) => { if (e.button === 0) startDrag(e, { kind: 'new', type: t, label: c.label }, () => addComponent(t)); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addComponent(t); } }}><I n={c.icon} s={20} w={1.7} /><span>{c.label}</span></button>)}</div></section> : null; })}
-    <p className="tip">Drag onto a screen, or click to add below what is selected.</p>
+    {GROUPS.map((g) => { const list = Object.entries(COMPONENTS).filter(([, c]) => c.group === g && `${c.label} ${c.help}`.toLowerCase().includes(w)); return list.length ? <section key={g}><h3>{g}</h3><div className="palette">{list.map(([t, c]) => <button key={t} type="button" title={c.help} onPointerDown={(e) => { if (e.button === 0) startDrag(e, { kind: 'new', type: t, label: c.label }, () => addComponent(t)); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addComponent(t); } }}><I n={c.icon} s={20} w={1.7} /><span>{c.label}</span></button>)}</div></section> : null; })}
+    {parts.length ? <section><h3>Ready-made</h3><div className="parts">{parts.map(([k, b]) => <button key={k} type="button" title={b.about} onClick={() => { addPart(b.nodes, b.state); say(`${b.title} was added. Undo takes it off again.`); }}><I n={PART_ICON[k] ?? 'card'} s={17} w={1.8} /><span><b>{b.title}</b><small>{b.about}</small></span></button>)}</div></section> : null}
+    {none ? <p className="tip">No component is called “{q}”. Your developers can <a href="/docs/own-components" target="_blank">add their own</a>.</p> : <p className="tip">Drag onto a screen, or click to add below what is selected.</p>}
   </div>;
 }
 

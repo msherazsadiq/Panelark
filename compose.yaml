@@ -7,7 +7,7 @@ services:
       DATABASE_URL: postgres://panelark:${POSTGRES_PASSWORD:?Set it in .env}@db/panelark
       PANELARK_SECRET: ${PANELARK_SECRET:?Set it in .env}
       PANELARK_PUBLIC_URL: ${PANELARK_PUBLIC_URL:-}
-      PANELARK_SIGNUPS: ${PANELARK_SIGNUPS:-on}
+      PANELARK_PASSWORD: ${PANELARK_PASSWORD:?Set it in .env}
       PANELARK_TRUST_PROXY: ${PANELARK_TRUST_PROXY:-off}
     depends_on:
       db: { condition: service_healthy }

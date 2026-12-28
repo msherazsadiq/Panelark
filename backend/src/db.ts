@@ -31,7 +31,7 @@ export async function openDb(url: string | undefined, dataDir: string): Promise<
 }
 
 /** Add new steps at the end. Never change one that has been released. */
-const STEPS: string[][] = [[
+export const STEPS: string[][] = [[
   `create table accounts (id text primary key, email text not null unique, name text not null, password text not null, created_at timestamptz not null default now())`,
   `create table sessions (token text primary key, account_id text not null references accounts(id) on delete cascade, expires_at timestamptz not null)`,
   `create table projects (id text primary key, owner_id text not null references accounts(id) on delete cascade, name text not null, draft text not null, rev integer not null default 1,
@@ -43,6 +43,10 @@ const STEPS: string[][] = [[
   `create table app_versions (project_id text not null references projects(id) on delete cascade, app_version text not null, library text not null, platform text not null, supports text not null, last_seen timestamptz not null default now(),
     primary key (project_id, app_version, library, platform))`,
   `create index projects_owner on projects(owner_id)`,
+], [
+  // Accounts are gone: one password, or none, opens everything on a server.
+  `drop table sessions`, `alter table projects drop column owner_id`, `drop table accounts`,
+  `create table sessions (token text primary key, lock text not null, expires_at timestamptz not null)`,
 ]];
 
 async function migrate(db: Db) {

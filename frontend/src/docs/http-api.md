@@ -2,7 +2,7 @@
 
 The same addresses the editor and the library use. Send and receive JSON.
 
-## Signing in
+## Who may ask
 
 Use an [API key](/docs/api-keys): `Authorization: Bearer plk_…`. The addresses for phones need nothing.
 
@@ -16,6 +16,7 @@ Use an [API key](/docs/api-keys): `Authorization: Bearer plk_…`. The addresses
 | `POST /v1/projects/:id/publish` | Publishes the draft. Send `{ "note": "…" }` |
 | `POST /v1/projects/:id/rollback` | Goes back. Send `{ "to": 5 }` |
 | `GET /v1/projects/:id/versions` | All versions |
+| `GET /v1/projects/:id/export` | The live version as [files](/docs/static-files), in a zip |
 
 `rev` goes up with each save. If yours is old, the answer is 409 and nothing is overwritten.
 
@@ -48,9 +49,9 @@ Send `If-None-Match` with the last `ETag`. The answer is 304 when nothing change
 | Status | Meaning |
 | --- | --- |
 | 400 | The request is not right |
-| 401 | Not signed in, or the key is wrong |
-| 403 | The key may not do this |
-| 404 | There is nothing there, or it is not yours |
+| 401 | The key or password is wrong or missing |
+| 403 | The key may not do this, or the server has no password and you are on another computer |
+| 404 | There is nothing there |
 | 409 | Someone else changed it first |
 | 422 | The draft has problems |
 | 429 | Too many tries. Wait |

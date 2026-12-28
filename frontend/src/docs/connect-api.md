@@ -13,6 +13,8 @@ A source has the same name in two places:
 
 So a screen can use only what your app allows.
 
+To get the example, open **Data**, **Add or edit data**, and paste an answer from your API. Or type its address and press **Get example**: your browser asks once and fills it in. That works when the API allows other websites to read it.
+
 ```kotlin
 PanelarkClient(
     serverUrl = "https://panelark.mycompany.com",
