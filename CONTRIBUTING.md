@@ -34,7 +34,7 @@ npm run build && npm run build:site
 1. Describe it in `format/src/catalog.ts`. The editor, the checker and the reference pages follow.
 2. Draw it in `frontend/src/editor/ScreenView.tsx`.
 3. Add live examples in `frontend/src/docs/examples.ts`.
-4. Draw it in the [mobile library](https://github.com/msherazsadiq/Panelark-Mobile).
-5. Run `npm run sync:mobile -- <mobile folder>`.
+4. Draw it in the mobile library, in `backend/templates/demo/sdk`. The maintainer copies it into the library's own project.
+5. Build it: `cd backend/templates/demo && ./gradlew :androidApp:assembleDebug`.
 
 By sending a pull request you agree that it is licensed under the Apache License 2.0.

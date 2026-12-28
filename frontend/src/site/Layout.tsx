@@ -4,7 +4,7 @@ import { SITE } from '../lib/api.ts';
 import { I, IconButton, Logo, ThemeButton } from '../lib/ui.tsx';
 import { Search } from './Search.tsx';
 
-export const REPO = 'https://github.com/msherazsadiq/Panelark', MOBILE = 'https://github.com/msherazsadiq/Panelark-Mobile';
+export const REPO = 'https://github.com/msherazsadiq/Panelark', LIBRARY = 'https://github.com/msherazsadiq/Panelark/tree/main/backend/templates/demo/sdk';
 const Lock = SITE ? null : lazy(() => import('./Lock.tsx'));
 
 type L = [string, string];

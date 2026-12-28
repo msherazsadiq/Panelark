@@ -59,3 +59,7 @@ jobs:
           curl -fs -o app.zip "localhost:8080/v1/projects/$id/download/android"
           mkdir app && cd app && unzip -q ../app.zip && ls
       - run: cd app/* && ./gradlew :androidApp:assembleDebug
+      - name: Build the library, as the install page says
+        run: |
+          cd backend/templates/demo && ./gradlew :panelark-compose:publishToMavenLocal
+          ls ~/.m2/repository/com/panelark/panelark-compose-android/*/*.aar

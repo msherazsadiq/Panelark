@@ -17,12 +17,11 @@ An app that still uses XML views can use it too. Put `PanelarkScreen` inside a `
 ## 1. Build the library on your computer
 
 :::note Until it is on Maven Central
-The first public release has not been made. Until then you build the library once and Gradle finds it on your computer.
+The first public release has not been made. Until then you build the library once, from the Panelark folder you already have, and Gradle finds it on your computer. It needs Android Studio, or the Android SDK with `ANDROID_HOME` set.
 :::
 
 ```bash title="Terminal"
-git clone https://github.com/msherazsadiq/Panelark-Mobile.git
-cd Panelark-Mobile
+cd Panelark/backend/templates/demo
 ./gradlew :panelark-compose:publishToMavenLocal
 ```
 

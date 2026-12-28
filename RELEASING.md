@@ -43,4 +43,4 @@ npm run site   # the website, http://localhost:5174
 2. Run `npm run typecheck && npm test && npm run build && npm run build:site`.
 3. Push, then make a release on GitHub with a tag such as `v0.1.0`.
 
-The library has its own steps, in [Panelark-Mobile](https://github.com/msherazsadiq/Panelark-Mobile/blob/main/RELEASING.md).
+The library is released from its own private repository, which has the steps.

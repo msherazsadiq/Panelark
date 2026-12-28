@@ -28,7 +28,7 @@ For a real iPhone, first choose your team in Xcode under **Signing & Capabilitie
 
 ## Or run the library's own example
 
-The [Panelark-Mobile](https://github.com/msherazsadiq/Panelark-Mobile) project has the same app, without a project inside. Open it in Android Studio, choose **androidApp** and press **Run**. Then paste a preview link from the editor, or fill in `PanelarkConfig.kt`. Use it when you want to change the library.
+The same app, without a project inside, is in the Panelark folder under `backend/templates/demo`. Open that folder in Android Studio, choose **androidApp** and press **Run**. Then paste a preview link from the editor, or fill in `PanelarkConfig.kt`. Use it when you want to change the library.
 
 ## Use a real phone
 

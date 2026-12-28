@@ -4,7 +4,7 @@ Found a weakness? Please report it in private, so it can be fixed before anyone 
 
 ## How to report
 
-1. Open the repository it is in: [Panelark](https://github.com/msherazsadiq/Panelark/security) or [Panelark-Mobile](https://github.com/msherazsadiq/Panelark-Mobile/security).
+1. Open the [Security tab](https://github.com/msherazsadiq/Panelark/security) of the repository.
 2. Choose **Report a vulnerability**.
 3. Describe what you found, how to repeat it and what someone could do with it.
 
