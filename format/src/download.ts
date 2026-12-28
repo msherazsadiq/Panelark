@@ -41,6 +41,6 @@ ${info.draft.endpoints.length ? '\n' : ''}${info.draft.endpoints.map((e) => `   
   out[base + 'PanelarkConfig.kt'] = enc.encode(config);
   out[base + 'DemoData.kt'] = enc.encode(sources);
   const strings = `${folder}/androidApp/src/main/res/values/strings.xml`;
-  if (out[strings]) out[strings] = enc.encode(dec.decode(out[strings]).replace(/(<string name="app_name">)[^<]*/, (_, a: string) => a + info.name.replace(/[<>&'"\\]/g, '').trim()));
+  if (out[strings]) out[strings] = enc.encode(dec.decode(out[strings]).replace(/(<string name="app_name">)[^<]*/, (_, a: string) => a + (info.name.replace(/[<>"\\]/g, '').trim() || 'Demo').replace(/&/g, '&amp;').replace(/'/g, "\\'")));
   return out;
 }

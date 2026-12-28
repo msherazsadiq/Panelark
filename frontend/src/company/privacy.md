@@ -30,7 +30,7 @@ There is no advertising, no analytics and no tracking on this site. Nothing is s
 
 ## Your rights
 
-You can see and change your projects at any time and take a copy from the editor. **Delete account** on the [Projects](/projects) page removes your account and everything in it at once. Backups made by whoever runs the server can hold a copy a while longer.
+You can see and change your projects at any time and take a copy from the editor. **Delete account** in your [account settings](/account) removes your account and everything in it at once. Backups made by whoever runs the server can hold a copy a while longer.
 
 Depending on where you live, you may also have the right to ask for a copy, to have mistakes corrected, or to complain to a data protection office.
 

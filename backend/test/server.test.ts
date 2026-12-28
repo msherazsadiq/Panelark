@@ -41,6 +41,24 @@ test('accounts: sign up, sign out, sign in, wrong password', async () => {
   assert.equal((await new Person().call('POST', '/v1/auth/signup', { email: 'two@example.com', name: 'x', password: 'short' })).status, 400);
 });
 
+test('accounts: change name, email and password, then delete', async () => {
+  const a = await new Person().join('acct@example.com'), other = new Person(), put = (b: object) => a.call('PUT', '/v1/auth/me', b);
+  assert.equal((await other.call('POST', '/v1/auth/login', { email: 'acct@example.com', password: 'correct horse' })).status, 200);
+  assert.equal((await put({ name: 'New name' })).body.name, 'New name');
+  assert.equal((await put({ email: 'acct2@example.com' })).status, 403, 'a new email needs the password');
+  assert.equal((await put({ email: 'one@example.com', password: 'correct horse' })).status, 409);
+  assert.equal((await put({ email: 'acct2@example.com', password: 'correct horse' })).body.email, 'acct2@example.com');
+  assert.equal((await put({ password: 'correct horse', newPassword: 'short' })).status, 400);
+  assert.equal((await put({ password: 'correct horse', newPassword: 'battery staple' })).status, 200);
+  assert.equal((await a.call('GET', '/v1/auth/me')).status, 200, 'this browser stays signed in');
+  assert.equal((await other.call('GET', '/v1/auth/me')).status, 401, 'other browsers do not');
+  await a.call('POST', '/v1/projects', { name: 'Gone' });
+  assert.equal((await a.call('DELETE', '/v1/auth/me', { password: 'wrong' })).status, 403);
+  assert.equal((await a.call('DELETE', '/v1/auth/me', { password: 'battery staple' })).status, 200);
+  assert.equal((await a.call('GET', '/v1/projects')).status, 401);
+  assert.equal((await db.q("select count(*) as n from projects where name = 'Gone'"))[0].n * 1, 0);
+});
+
 test('publish, verify, change, publish again, go back', async () => {
   const a = await new Person().join('pub@example.com'), p = (await a.call('POST', '/v1/projects', { name: 'Plant shop' })).body;
   assert.match(p.id, /^plant-shop-/);

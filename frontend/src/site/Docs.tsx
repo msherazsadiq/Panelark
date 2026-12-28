@@ -28,12 +28,12 @@ export default function Docs() {
     if (h.startsWith('#')) { e.preventDefault(); jump(h.slice(1)); if (!DEMO) history.replaceState(history.state, '', h); } else if (h.startsWith('/')) { e.preventDefault(); const [to, hash] = h.split('#'); go(to, { state: { h: hash } }); }
   };
   return <div className="docs">
-    <div className="dgrid">
+    <div className="dgrid"><button type="button" className="dmenu" aria-expanded={menu} onClick={() => setMenu(!menu)}><I n={menu ? 'close' : 'menu'} />{menu ? 'Close' : 'All pages'}</button>
       <aside className={`dside${menu ? ' open' : ''}`}><Side slug={slug} section={p.section} /></aside>
-      <main className="dmain"><button type="button" className="dmenu" aria-expanded={menu} onClick={() => setMenu(!menu)}><I n="menu" />All pages</button><article><p className="crumb"><Link to="/docs/overview">Docs</Link><I n="right" s={12} />{p.section}<I n="right" s={12} />{p.group}</p><h1>{p.title}</h1><p className="dlead" dangerouslySetInnerHTML={{ __html: inline(p.lead) }} />
+      <main className="dmain"><article><p className="crumb"><Link to="/docs/overview">Docs</Link><I n="right" s={12} />{p.section}<I n="right" s={12} />{p.group}</p><h1>{p.title}</h1><p className="dlead" dangerouslySetInnerHTML={{ __html: inline(p.lead) }} />
         {toc.length > 2 ? <details className="tocm"><summary>On this page</summary><ul>{toc.map((h) => <li key={h.id} className={`l${h.level}`}><a href={`#${h.id}`} onClick={(e) => { e.preventDefault(); jump(h.id); }}>{h.text}</a></li>)}</ul></details> : null}
         <div className="prose" ref={body} key={slug} onClick={click} dangerouslySetInnerHTML={{ __html: p.html }} />
-        <nav className="pn" aria-label="Next and previous">{prev ? <Link to={`/docs/${prev.slug}`}><small>Previous</small><b>{titleOf(prev.slug)}</b></Link> : <span />}{next ? <Link to={`/docs/${next.slug}`} className="nx"><small>Next</small><b>{titleOf(next.slug)}</b></Link> : null}</nav></article></main>
+        <nav className={`pn${prev && next ? '' : ' one'}`} aria-label="Next and previous">{prev ? <Link to={`/docs/${prev.slug}`}><I n="left" s={20} /><span><small>Previous</small><b>{titleOf(prev.slug)}</b></span></Link> : null}{next ? <Link to={`/docs/${next.slug}`} className="nx"><span><small>Next</small><b>{titleOf(next.slug)}</b></span><I n="right" s={20} /></Link> : null}</nav></article></main>
       <aside className="dtoc">{toc.length ? <nav aria-label="On this page"><b>On this page</b><ul>{toc.map((h) => <li key={h.id} className={`l${h.level}`}><a href={`#${h.id}`} aria-current={at === h.id ? 'true' : undefined} onClick={(e) => { e.preventDefault(); jump(h.id); if (!DEMO) history.replaceState(history.state, '', `#${h.id}`); }}>{h.text}</a></li>)}</ul></nav> : null}</aside>
     </div></div>;
 }

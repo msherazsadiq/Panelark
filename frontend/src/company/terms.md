@@ -32,7 +32,7 @@ As far as the law allows, we are not liable for lost profit, lost data, or damag
 
 ## Ending
 
-You can delete your account on the [Projects](/projects) page at any time. Installed apps keep showing the last screens they saved. We can end the service, and will give at least 30 days' notice when we can.
+You can delete your account in your [account settings](/account) at any time. Installed apps keep showing the last screens they saved. We can end the service, and will give at least 30 days' notice when we can.
 
 ## Changes
 

@@ -92,6 +92,21 @@ export function createApp(cfg: Config, db: Db): Server {
     c.res.setHeader('Set-Cookie', 'panelark=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
     return { ok: true };
   });
+  r.on('PUT', '/v1/auth/me', async (c) => {
+    const a = await account(c), b = await c.json(), name = text(b.name ?? a.name, 'Your name', 60), email = String(b.email ?? a.email).trim().toLowerCase(), fresh = b.newPassword;
+    if (!/^[^\s@]+@[^\s@]+$/.test(email)) fail(400, 'bad-value', 'That is not an email address.');
+    if (fresh !== undefined && (typeof fresh !== 'string' || fresh.length < 10 || fresh.length > 200)) fail(400, 'bad-value', 'The new password needs at least 10 characters.');
+    // Someone who finds an open computer must not be able to take over the account.
+    if (email !== a.email || fresh !== undefined) {
+      if (!signIns.allow(c.ip)) fail(429, 'slow-down', 'Too many tries. Wait ten minutes and try again.');
+      if (!await samePassword(String(b.password ?? '').slice(0, 200), a.password)) fail(403, 'wrong-login', 'The current password is not right.');
+    }
+    if (email !== a.email && (await db.q('select 1 as x from accounts where email = $1', [email])).length) fail(409, 'email-used', 'There is already an account with this email.');
+    await db.q('update accounts set name = $1, email = $2, password = $3 where id = $4', [name, email, fresh === undefined ? a.password : await hashPassword(fresh), a.id]);
+    // A new password signs out every other browser.
+    if (fresh !== undefined) await db.q('delete from sessions where account_id = $1 and token <> $2', [a.id, sha256(cookie(c)!)]);
+    return { id: a.id, email, name };
+  });
   r.on('DELETE', '/v1/auth/me', async (c) => {
     const a = await account(c), b = await c.json(), row = (await db.q('select password from accounts where id = $1', [a.id]))[0];
     if (!signIns.allow(c.ip)) fail(429, 'slow-down', 'Too many tries. Wait ten minutes and try again.');

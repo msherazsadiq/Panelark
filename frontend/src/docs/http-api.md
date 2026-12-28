@@ -42,7 +42,7 @@ Send `If-None-Match` with the last `ETag`. The answer is 304 when nothing change
 ## When something is wrong
 
 ```json title="Status 422"
-{ "error": { "code": "has-errors", "message": "2 problems have to be fixed before publishing." } }
+{ "error": "has-errors", "message": "2 problems have to be fixed before publishing.", "issues": [ … ] }
 ```
 
 | Status | Meaning |

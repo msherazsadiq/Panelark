@@ -51,7 +51,7 @@ export default function Editor() {
   if (error) return <main className="center"><h1>This project did not open</h1><p>{error}</p><Link className="btn ink" to="/projects">Your projects</Link></main>;
   if (!draft || !info) return <main className="center"><p className="wait"><span className="spin" />Opening the project</p></main>;
   const saved = { saved: DEMO ? 'Saved in this browser' : 'Saved', waiting: 'Saving', saving: 'Saving', failed: 'Not saved', conflict: 'Changed in another window' }[save];
-  return <div className="editor" style={{ gridTemplateColumns: `${sizes[0]}px minmax(0, 1fr) ${sizes[1]}px` }}>
+  return <div className="editor-all"><main className="small"><Bird size={44} /><h1>The editor needs more room</h1><p>Open it on a computer, or turn your tablet sideways. You can still try your app here.</p><Button kind="ink" icon="play" onClick={() => setDlg('preview')}>Try the app</Button><Link className="btn" to={`/projects/${id}`}>Back to the project</Link></main><div className="editor" style={{ gridTemplateColumns: `${sizes[0]}px minmax(0, 1fr) ${sizes[1]}px` }}>
     <header className="bar">
       <Link to={`/projects/${id}`} className="home" aria-label="Back to the project"><Bird size={30} /></Link><div className="pname"><b>{draft.app.name}</b><small className={save === 'failed' || save === 'conflict' ? 'bad' : ''}>{saved}{save === 'failed' ? <button type="button" onClick={() => void flush()}>Try again</button> : save === 'conflict' ? <button type="button" onClick={() => void open(id)}>Load the newest</button> : null}</small></div>
       <div className="grp"><IconButton icon="undo" label="Undo" disabled={!past} onClick={undo} /><IconButton icon="redo" label="Redo" disabled={!future} onClick={redo} /></div>
@@ -61,6 +61,7 @@ export default function Editor() {
     </header>
     {flow ? <FlowLeft /> : <Left />}<div className="canvas">{flow ? <FlowCanvas /> : <><Canvas /><Guide /></>}<Edge side={0} sizes={sizes} set={setSizes} /><Edge side={1} sizes={sizes} set={setSizes} /></div>{flow ? <FlowRight /> : <Right />}
     {message ? <div className="say" role="status"><I n="info" />{message}</div> : null}
+    </div>
     {dlg === 'publish' ? <Publish onClose={() => setDlg(undefined)} /> : dlg === 'versions' ? <Versions id={id} onClose={() => setDlg(undefined)} /> : dlg === 'preview' ? <Preview onClose={() => setDlg(undefined)} /> : dlg === 'data' ? <DataDialog onClose={() => setDlg(undefined)} /> : dlg === 'theme' ? <ThemeDialog onClose={() => setDlg(undefined)} /> : dlg === 'json' ? <JsonDialog onClose={() => setDlg(undefined)} /> : null}
   </div>;
 }

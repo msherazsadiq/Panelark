@@ -14,7 +14,7 @@ const headers = {
 async function call(method: string, path = '', body?: unknown) {
   const res = await fetch(url + path, { method, headers, body: body && JSON.stringify(body) });
   const answer = await res.json();
-  if (!res.ok) throw new Error(answer.error.message);
+  if (!res.ok) throw new Error(answer.message);
   return answer;
 }
 

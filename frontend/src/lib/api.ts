@@ -19,6 +19,7 @@ export interface Api {
   signIn(email: string, password: string): Promise<Account>;
   signOut(): Promise<void>;
   deleteAccount(password: string): Promise<void>;
+  updateAccount(change: { name?: string; email?: string; password?: string; newPassword?: string }): Promise<Account>;
   projects(): Promise<ProjectInfo[]>;
   create(name: string, template: 'shop' | 'blank'): Promise<ProjectInfo>;
   project(id: string): Promise<ProjectInfo & { draft: Draft }>;
@@ -56,6 +57,7 @@ const httpApi: Api = {
   me: () => call('GET', '/auth/me').catch((e) => { if (e.status === 401) return null; throw e; }),
   signUp: (name, email, password) => call('POST', '/auth/signup', { name, email, password }),
   signIn: (email, password) => call('POST', '/auth/login', { email, password }),
+  updateAccount: (change) => call('PUT', '/auth/me', change),
   deleteAccount: (password) => call('DELETE', '/auth/me', { password }),
   signOut: () => call('POST', '/auth/logout'),
   projects: () => call('GET', '/projects'),

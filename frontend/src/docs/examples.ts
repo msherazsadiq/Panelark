@@ -19,7 +19,7 @@ export const EXAMPLES: Record<string, Example[]> = {
     { title: 'Centered', about: 'Set align to center to line children up in the middle.', nodes: [box('column', { gap: 8, align: 'center', padding: 24, background: '$surface', radius: 16 }, [el('icon', { name: 'check', size: 32 }), text('Order placed', 'heading'), text('We will email you when it ships.', 'body', { color: '$quiet', textAlign: 'center' })])] },
   ],
   row: [
-    { title: 'Row', about: 'Children sit side by side.', nodes: [box('row', { gap: 10, align: 'center' }, [el('icon', { name: 'map' }), text('Islamabad')])] },
+    { title: 'Row', about: 'Children sit side by side.', nodes: [box('row', { gap: 10, align: 'center' }, [el('icon', { name: 'map' }), text('Green Street 12')])] },
     { title: 'Push apart', about: 'Set justify to between to put the free space in the middle.', nodes: [box('row', { justify: 'between', align: 'center' }, [text('Total', 'title'), text('$35', 'title')])] },
     { title: 'Shared width', about: 'Children with a weight share the free space. Here the second one gets twice as much.', nodes: [box('row', { gap: 10 }, [tile('1', { weight: 1 }), tile('2', { weight: 2 })])] },
   ],

@@ -9,7 +9,7 @@ import { Code } from './Code.tsx';
 
 export function DownloadButtons({ id, name }: { id: string; name: string }) {
   const [busy, setBusy] = useState<DemoKind>(), [bad, setBad] = useState('');
-  const get = async (k: DemoKind) => { setBusy(k); setBad(''); try { save(await api.download(id, k), `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app'}-${k}.zip`); } catch (e) { setBad((e as Error).message); } setBusy(undefined); };
+  const get = async (k: DemoKind) => { setBusy(k); setBad(''); try { await save(await api.download(id, k), `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app'}-${k}.zip`); } catch (e) { setBad((e as Error).message); } setBusy(undefined); };
   return <div><div className="dl2"><button type="button" onClick={() => get('android')} disabled={!!busy}><I n="download" s={22} /><span><b>Android app</b><small>Opens in Android Studio</small></span>{busy === 'android' ? <span className="spin" /> : null}</button><button type="button" onClick={() => get('multiplatform')} disabled={!!busy}><I n="download" s={22} /><span><b>Android and iPhone app</b><small>Android Studio, and Xcode on a Mac</small></span>{busy === 'multiplatform' ? <span className="spin" /> : null}</button></div>{bad ? <p className="bad">{bad}</p> : null}</div>;
 }
 

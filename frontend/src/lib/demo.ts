@@ -29,6 +29,7 @@ export const demoApi: Api = {
   signUp: async () => ({ id: 'demo', email: '', name: 'Demo' }),
   signIn: async () => ({ id: 'demo', email: '', name: 'Demo' }),
   signOut: async () => {},
+  updateAccount: async () => { throw new Error('There are no accounts in this demo.'); },
   deleteAccount: async () => { memory = {}; keep(); },
   projects: async () => {
     if (!Object.keys(all()).length) await demoApi.create('Plant shop', 'shop');
