@@ -12,7 +12,7 @@ cpSync(join(root, 'format/samples/shop'), join(mobile, 'sdk/samples/shop'), { re
 cpSync(join(root, 'format/samples/signed.json'), join(mobile, 'sdk/samples/signed.json'));
 
 // The demo is every file git knows about, without the parts only library developers need.
-const skip = /^(\.github|docs|sdk\/samples|scripts|sdk\/src\/(androidHostTest|iosTest|commonTest)|CLAUDE\.md|README\.md|CONTRIBUTING\.md|SECURITY\.md|\.claude|\.editorconfig)/;
+const skip = /^(\.github|docs|sdk\/samples|scripts|sdk\/src\/(androidHostTest|iosTest|commonTest)|CLAUDE\.md|README\.md|CONTRIBUTING\.md|SECURITY\.md|RELEASING\.md|\.claude|\.editorconfig)/;
 const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: mobile, encoding: 'utf8' }).split('\n').filter((f) => f && !skip.test(f) && existsSync(join(mobile, f)));
 const to = join(root, 'backend/templates/demo');
 rmSync(to, { recursive: true, force: true });

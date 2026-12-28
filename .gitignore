@@ -14,7 +14,4 @@ backend/data/
 .DS_Store
 .idea/
 .vscode/
-.claude/settings.local.json
-CLAUDE.md
-.claude/
 .sync/
