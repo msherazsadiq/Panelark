@@ -57,7 +57,7 @@ flowchart LR
 | `backend/templates/demo/` | The demo app people download |
 | `frontend/` | The website, documentation and editor |
 
-The library for phones is in [`backend/templates/demo/sdk`](backend/templates/demo/sdk), inside the demo app.
+The library for phones is developed in [Panelark-Mobile](https://github.com/msherazsadiq/Panelark-Mobile). You do not need to clone it: the demo app here already contains it.
 
 ## Commands
 
