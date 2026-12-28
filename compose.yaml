@@ -1,0 +1,24 @@
+services:
+  panelark:
+    build: .
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      DATABASE_URL: postgres://panelark:${POSTGRES_PASSWORD:?Set it in .env}@db/panelark
+      PANELARK_SECRET: ${PANELARK_SECRET:?Set it in .env}
+      PANELARK_PUBLIC_URL: ${PANELARK_PUBLIC_URL:-}
+      PANELARK_SIGNUPS: ${PANELARK_SIGNUPS:-on}
+      PANELARK_TRUST_PROXY: ${PANELARK_TRUST_PROXY:-off}
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: panelark
+      POSTGRES_DB: panelark
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set it in .env}
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U panelark"], interval: 5s, retries: 12 }
+volumes:
+  database:
