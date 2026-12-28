@@ -1,0 +1,12 @@
+import hljs from 'highlight.js/lib/core';
+import bash from 'highlight.js/lib/languages/bash';
+import ini from 'highlight.js/lib/languages/ini';
+import json from 'highlight.js/lib/languages/json';
+import kotlin from 'highlight.js/lib/languages/kotlin';
+import swift from 'highlight.js/lib/languages/swift';
+import ts from 'highlight.js/lib/languages/typescript';
+import xml from 'highlight.js/lib/languages/xml';
+import yaml from 'highlight.js/lib/languages/yaml';
+for (const [n, l] of Object.entries({ bash, ini, json, kotlin, swift, ts, xml, yaml })) hljs.registerLanguage(n, l);
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+export const paint = (code: string, lang?: string) => (lang && hljs.getLanguage(lang) ? hljs.highlight(code, { language: lang }).value : esc(code));
