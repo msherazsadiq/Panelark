@@ -5,7 +5,7 @@ One source, two builds:
 | | Command | Folder | Who gets it |
 | --- | --- | --- | --- |
 | **Public website** | `npm run build:site` | `frontend/dist-site` | Everyone, at your domain. Home, documentation, components, legal pages. No editor, no accounts, no server |
-| **The app** | `npm run build` | `frontend/dist` | People who run Panelark themselves. `npm start` or the Docker image serves it |
+| **The app**, the same website with projects and the editor | `npm run build` | `frontend/dist` | People who run Panelark themselves. `npm start` or the Docker image serves it |
 
 ## The website on AWS Amplify
 

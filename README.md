@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-1. Open **http://localhost:5173** and press **New project**. The plant shop is a good start.
+1. Open **http://localhost:5173**, press **Projects**, then **New project**. The plant shop is a good start.
 2. Double-click a text to change it, then press **Publish**.
 3. On the project's page, download the **Android app**. Open it in Android Studio and press **Run**.
 4. Change something, publish, and open the app again.
@@ -55,7 +55,7 @@ flowchart LR
 | `format/` | The screen format: types, checker, schemas and samples. Everything else follows it |
 | `backend/` | The server: projects, publishing, signing and the HTTP API |
 | `backend/templates/demo/` | The demo app people download |
-| `frontend/` | The editor and the documentation, and the public website |
+| `frontend/` | The website, documentation and editor |
 
 The library for phones is in [Panelark-Mobile](https://github.com/msherazsadiq/Panelark-Mobile).
 

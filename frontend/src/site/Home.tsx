@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Player } from '../editor/Player.tsx';
 import { ScreenView } from '../editor/ScreenView.tsx';
+import { SITE } from '../lib/api.ts';
 import { find, sampleScope } from '../lib/tree.ts';
 import { Bird, I, useTitle } from '../lib/ui.tsx';
 import { Code } from './Code.tsx';
@@ -35,7 +36,7 @@ const RUN = 'git clone https://github.com/msherazsadiq/Panelark.git\ncd Panelark
 export default function Home() {
   useTitle(''); const code = useMemo(() => 'val panelark = PanelarkClient(\n    serverUrl = "https://panelark.mycompany.com",\n    projectId = "plant-shop-x7k2",\n    publicKey = "MFkwEwYHKoZIzj0C…",\n    dataBaseUrl = "https://api.mycompany.com",\n) {\n    source("products.list", get("/products"))\n    endpoint("order.create", post("/orders"))\n}\n\nsetContent { PanelarkApp(panelark) }', []);
   return <main>
-    <section className="hero"><div className="wrap"><div className="hero-text"><h1>Change your app without a new release</h1><p>Design screens on the web, connect them with arrows and press Publish. The Android and iOS app people already have shows the new screens.</p><div className="btnrow"><Link className="btn ink big" to="/docs/quickstart">Get started</Link><a className="btn big" href={REPO} target="_blank" rel="noopener"><I n="github" />View on GitHub</a></div><p className="hero-note">Free and open source. It runs on your own computer or server.</p></div><Show /></div></section>
+    <section className="hero"><div className="wrap"><div className="hero-text"><h1>Change your app without a new release</h1><p>Design screens on the web, connect them with arrows and press Publish. The Android and iOS app people already have shows the new screens.</p><div className="btnrow">{SITE ? <Link className="btn ink big" to="/docs/quickstart">Get started</Link> : <Link className="btn ink big" to="/projects">Open your projects</Link>}{SITE ? <a className="btn big" href={REPO} target="_blank" rel="noopener"><I n="github" />View on GitHub</a> : <Link className="btn big" to="/docs/quickstart">Read the quickstart</Link>}</div><p className="hero-note">Free and open source. It runs on your own computer or server.</p></div><Show /></div></section>
     <section className="wrap band split code-split"><div><h2>Running in four lines</h2><p>There is nothing to sign up for. You need Node.js, and the database is built in. Everything you make stays on your computer.</p><p>When your app goes to real people, put the same program on your own server, or place the published files on any web hosting.</p><div className="btnrow"><Link className="btn" to="/docs/quickstart">Follow the quickstart</Link><Link className="btn" to="/docs/self-host">Run your own server</Link></div></div><Code lang="bash" title="Terminal" code={RUN} /></section>
     <section className="tint"><div className="wrap band"><h2>Your team designs. The app stays native.</h2><div className="three">
       <article><I n="arrow" s={26} /><h3>Arrows are the navigation</h3><p>Every screen sits on one canvas. Drag from a button to a screen, and tapping that button opens it. The drawing and the app cannot disagree.</p></article>

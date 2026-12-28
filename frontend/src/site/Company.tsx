@@ -1,13 +1,11 @@
 import { marked } from 'marked';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { SITE } from '../lib/api.ts';
 import { I, useTitle } from '../lib/ui.tsx';
 
 const files = import.meta.glob('../company/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
-// Terms, privacy and the rest are about the public website, so the app people run themselves leaves them out.
-const GROUPS = [{ name: 'Project', pages: ['about', 'contact', 'license', 'trademarks', 'security'] }, ...(SITE ? [{ name: 'Legal', pages: ['terms', 'privacy', 'cookies', 'acceptable-use', 'accessibility'] }] : [])];
+const GROUPS = [{ name: 'Project', pages: ['about', 'contact', 'license', 'trademarks', 'security'] }, { name: 'Legal', pages: ['terms', 'privacy', 'cookies', 'acceptable-use', 'accessibility'] }];
 const name = (p: string) => /^# (.+)/.exec(files[`../company/${p}.md`] ?? '')?.[1] ?? p;
 
 /** About, contact, license and the legal pages. Each is a Markdown file in src/company. */

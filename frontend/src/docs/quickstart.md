@@ -31,7 +31,7 @@ Everything you make is saved in the folder `backend/data` on your computer. Only
 
 ## 2. Create a project
 
-1. Press **New project**, keep **Plant shop** and press **Create project**. The editor opens with three connected screens and example data.
+1. Press **Projects** at the top right, then **New project**. Keep **Plant shop** and press **Create project**. The editor opens with three connected screens and example data.
 2. Press **Publish**, then **Publish** again. This is version 1.
 
 ## 3. Get the demo app

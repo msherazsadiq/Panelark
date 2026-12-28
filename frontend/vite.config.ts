@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 // Two builds from the same source:
-//   vite build               the app people run themselves: projects, editor, documentation
+//   vite build               the app people run themselves: the website, with projects and the editor
 //   vite build --mode site   the public website: home, documentation, components, legal pages
 // `--mode embed` is the website for use inside another page.
 export default defineConfig(({ mode }) => {

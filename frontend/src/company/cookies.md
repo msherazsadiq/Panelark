@@ -15,7 +15,7 @@ You can remove them in your browser's settings. The website works without them.
 
 ## In the Panelark you run yourself
 
-The editor keeps a little more in the browser: the widths of its panels, and which first steps you finished.
+That is this website with your projects and the editor. It keeps a little more in the browser: the widths of its panels, and which first steps you finished.
 
 If its owner set a password, it uses one cookie:
 
